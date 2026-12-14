@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Admin Platform Control Center</h2><p>Manage buyers &amp; farmers, verify seller accounts, manage categories, monitor orders &amp; payments, and resolve complaints</p></div></div>
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card"><div class="card-body"><span style="font-size:0.82rem;color:var(--muted);">Platform Sales (GMV)</span><h3 id="admRevenue" style="font-size:1.55rem;color:var(--green-700);">&#8377;0</h3></div></div>
+      <div class="card"><div class="card-body"><span style="font-size:0.82rem;color:var(--muted);">Farmers / Pending Verify</span><h3 id="admSellers" style="font-size:1.55rem;">0 / 0</h3></div></div>
+      <div class="card"><div class="card-body"><span style="font-size:0.82rem;color:var(--muted);">Total Orders / Buyers</span><h3 id="admOrders" style="font-size:1.55rem;">0 / 0</h3></div></div>
+      <div class="card"><div class="card-body"><span style="font-size:0.82rem;color:var(--muted);">Open Complaints</span><h3 id="admComplaints" style="font-size:1.55rem;color:var(--pink-600);">0</h3></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" type="button" onclick="switchAdminTab('users', this)">Buyers &amp; Seller Verification</button>
+      <button class="tab-btn" type="button" onclick="switchAdminTab('categories', this)">Flower Categories</button>
+      <button class="tab-btn" type="button" onclick="switchAdminTab('orders', this)">Orders &amp; Payments</button>
+      <button class="tab-btn" type="button" onclick="switchAdminTab('complaints', this)">Complaints Desk</button>
+      <button class="tab-btn" type="button" onclick="switchAdminTab('market', this)">Daily Market Rates</button>
+    </div>
+    <div id="admTab_users" class="adm-tab"><div class="table-wrap"><table><thead><tr><th>Name &amp; Farm</th><th>Email &amp; City</th><th>Role</th><th>Verified</th><th>Account Status</th><th>Actions</th></tr></thead><tbody id="admUsersBody"></tbody></table></div></div>
+    <div id="admTab_categories" class="adm-tab" style="display:none;">
+      <div class="card" style="margin-bottom:16px;"><div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;flex:1;min-width:180px;"><label>New Category Name</label><input type="text" id="newCatName" placeholder="e.g., Tuberose (Sugandharaja)" /></div>
+        <div class="form-group" style="margin:0;flex:1;min-width:160px;"><label>Local Name</label><input type="text" id="newCatLocal" placeholder="Rajnigandha" /></div>
+        <div class="form-group" style="margin:0;flex:1;min-width:160px;"><label>Season</label><input type="text" id="newCatSeason" value="Year-round" /></div>
+        <button class="btn btn-primary" type="button" onclick="addAdminCategory()">Add Category</button>
+      </div></div>
+      <div class="table-wrap"><table><thead><tr><th>Category</th><th>Local Name</th><th>Season</th><th>Status</th><th>Action</th></tr></thead><tbody id="admCatsBody"></tbody></table></div>
+    </div>
+    <div id="admTab_orders" class="adm-tab" style="display:none;"><div class="table-wrap"><table><thead><tr><th>Order #</th><th>Buyer</th><th>Farm</th><th>Total</th><th>Order Status</th><th>Payment</th><th>Action</th></tr></thead><tbody id="admOrdersBody"></tbody></table></div></div>
+    <div id="admTab_complaints" class="adm-tab" style="display:none;"><div id="admComplaintsList"></div></div>
+    <div id="admTab_market" class="adm-tab" style="display:none;"><div class="card"><div class="card-body">
+      <h3 style="margin-bottom:12px;">Publish / Update Today's Mandi Rate</h3>
+      <div class="grid-3">
+        <div class="form-group"><label>Category</label><select id="admMpCat">{% for c in nav_categories %}<option value="{{ c.name }}">{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Mandi / Market Name</label><input type="text" id="admMpMarket" value="Bengaluru KR Market" /></div>
+        <div class="form-group"><label>Unit</label><select id="admMpUnit"><option value="kg">kg</option><option value="bundle">bundle</option><option value="piece">piece</option></select></div>
+        <div class="form-group"><label>Min Price</label><input type="number" id="admMpMin" placeholder="140" /></div>
+        <div class="form-group"><label>Modal Price</label><input type="number" id="admMpModal" placeholder="175" /></div>
+        <div class="form-group"><label>Max Price</label><input type="number" id="admMpMax" placeholder="210" /></div>
+      </div>
+      <button class="btn btn-primary" type="button" onclick="saveMarketRate()">Save Daily Market Rate</button>
+    </div></div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

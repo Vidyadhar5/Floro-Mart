@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% block title %}Seller / Farmer Portal Sign In – Flower Market{% endblock %}
+{% block content %}
+<div class="auth-viewport auth-3d-shell theme-seller-auth">
+  <canvas id="login3dCanvas" class="login-3d-canvas" data-theme="seller" aria-hidden="true"></canvas>
+  <!-- Left Greenhouse Showcase Pane (Seller Emerald Theme) -->
+  <aside class="auth-hero-pane seller-hero-pane">
+    <div class="auth-hero-overlay seller-hero-overlay"></div>
+    <img class="auth-hero-photo" src="/static/images/flowers/yellow-sunflower.png" alt="Flower Farm Harvest" />
+    <div class="auth-hero-content">
+      <div class="auth-brand-row">
+        <span class="brand-badge" style="background:rgba(255,255,255,0.95);">&#127803;</span>
+        <div>
+          <strong style="font-size:1.25rem;color:#fff;letter-spacing:-0.01em;">Flower Market • Seller Hub</strong>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.85);">Direct Farmer &amp; Nursery Selling Platform</div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Farm Harvest Stage -->
+      <div class="showcase-3d-stage seller-3d-stage" id="seller3dStage">
+        <div class="showcase-3d-orb" id="seller3dOrb" style="background:radial-gradient(circle, rgba(246,201,39,0.48), transparent 70%);"></div>
+        <img class="showcase-3d-bloom" id="seller3dImg" src="/static/images/flowers/cutouts/sunflower-yellow.png" alt="Farm Sunflower" />
+        <div class="showcase-3d-caption">
+          <span class="badge badge-seller" id="seller3dTag">95% Direct Payout</span>
+          <strong id="seller3dTitle">Grow More. Earn More.</strong>
+          <small id="seller3dSub">Direct orders from households, florists &amp; event planners</small>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <h1 class="auth-hero-title">Your Farm Storefront, Open Every Dawn.</h1>
+        <p class="auth-hero-desc">
+          List fresh flowers in seconds, track live mandi benchmarks, fulfill orders seamlessly, and plan harvests with AI.
+        </p>
+
+        <div class="seller-benefit-pills" id="sellerCropPicker">
+          <button type="button" class="seller-benefit-chip active" onclick="setSeller3DCrop('Grow More. Earn More.','/static/images/flowers/cutouts/sunflower-yellow.png','rgba(246,201,39,0.5)',this)">&#127803; Sunflowers</button>
+          <button type="button" class="seller-benefit-chip" onclick="setSeller3DCrop('High Wedding Bulk Margins','/static/images/flowers/cutouts/rose-orange.png','rgba(245,124,32,0.48)',this)">&#127801; Polyhouse Roses</button>
+          <button type="button" class="seller-benefit-chip" onclick="setSeller3DCrop('Dawn Temple & Garland Demand','/static/images/flowers/cutouts/rose-white.png','rgba(255,255,255,0.42)',this)">&#129293; White Jasmine</button>
+          <button type="button" class="seller-benefit-chip" onclick="setSeller3DCrop('AI Forecast & Mandi Tracking','/static/images/flowers/cutouts/rose-purple.png','rgba(142,68,173,0.46)',this)">&#129302; Exotic Orchids</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Seller Auth Form Pane -->
+  <section class="auth-form-pane seller-form-pane">
+    <div class="auth-card auth-card-3d">
+      <div class="portal-switch-strip">
+        <a href="{{ url_for('pages.auth_page') }}">&larr; All Portals</a>
+        <span>Looking to buy? <a href="{{ url_for('pages.buyer_login_page') }}" style="color:#c43967;font-weight:700;">Buyer Login &rarr;</a></span>
+      </div>
+
+      <div id="accountCreatedBanner" class="auth-success-alert" style="display:none;">
+        <strong>&#9989; Farm / Seller Account Created!</strong>
+        <div id="accountCreatedText">Please sign in below to open your Seller Hub.</div>
+      </div>
+      <div id="roleMismatchBanner" class="auth-warn-alert" style="display:none;"></div>
+
+      <div class="auth-header">
+        <span class="badge badge-seller" style="margin-bottom:6px;">&#127803; Farmer / Seller Hub</span>
+        <h2 id="authHeading">{% if initial_mode == 'register' %}Partner Your Farm{% else %}Seller Hub Sign In{% endif %}</h2>
+        <p id="authSubheading">{% if initial_mode == 'register' %}Open your direct-to-buyer flower storefront{% else %}Manage your flower listings, stock &amp; incoming orders{% endif %}</p>
+      </div>
+
+      <div class="segmented-tabs" id="mainAuthSwitcher">
+        <button class="seg-btn {% if initial_mode != 'register' %}active{% endif %}" id="tabLogin" type="button" onclick="switchAuthTab('login')">Seller Sign In</button>
+        <button class="seg-btn {% if initial_mode == 'register' %}active{% endif %}" id="tabRegister" type="button" onclick="switchAuthTab('register')">Register Farm</button>
+      </div>
+
+      <!-- SELLER LOGIN PANEL -->
+      <div id="loginPanel" style="{% if initial_mode == 'register' %}display:none;{% endif %}">
+        <button class="google-btn" type="button" onclick="openGoogleModal('login')">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue as Seller with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>or sign in with</span></div>
+
+        <div class="pill-switch">
+          <button class="pill-opt active" id="loginModePwBtn" type="button" onclick="switchLoginMode('password')">Email / Phone</button>
+          <button class="pill-opt" id="loginModeOtpBtn" type="button" onclick="switchLoginMode('otp')">Phone OTP</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Seller Email or Phone Number</label>
+            <input type="text" id="loginIdentifier" required placeholder="ramesh@greenvalleyfarm.in or phone" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="margin:0;">Password</label>
+              <button class="auth-link-btn" type="button" onclick="switchAuthTab('forgot')">Forgot password?</button>
+            </div>
+            <div class="pw-input-wrap">
+              <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility(this)">Show</button>
+            </div>
+          </div>
+          <button class="btn btn-seller auth-submit-btn" type="submit">Sign In to Seller Hub</button>
+        </form>
+
+        <form id="phoneOtpLoginForm" style="display:none;">
+          <div class="form-group">
+            <label>Registered Seller Phone Number</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="loginOtpPhone" required placeholder="10-digit mobile number" />
+              <button class="btn btn-outline-seller btn-sm" type="button" style="white-space:nowrap;" onclick="sendOtp('login')">Send OTP</button>
+            </div>
+          </div>
+          <div id="loginOtpDemoBanner" class="otp-banner" style="display:none;"></div>
+          <div class="form-group">
+            <label>6-Digit Verification Code</label>
+            <input type="text" id="loginOtpCode" required placeholder="Enter 6-digit OTP" />
+          </div>
+          <button class="btn btn-seller auth-submit-btn" type="submit">Verify &amp; Open Seller Hub</button>
+        </form>
+
+        <div class="demo-bar">
+          <span>Quick Demo Farmers:</span>
+          <button class="demo-chip" type="button" onclick="fillDemo('ramesh@greenvalleyfarm.in','seller123')">Ramesh (Bengaluru)</button>
+          <button class="demo-chip" type="button" onclick="fillDemo('lakshmi@mysorejasmine.in','seller123')">Lakshmi (Mysuru)</button>
+        </div>
+      </div>
+
+      <!-- SELLER REGISTER PANEL -->
+      <div id="registerPanel" style="{% if initial_mode != 'register' %}display:none;{% endif %}">
+        <button class="google-btn" type="button" onclick="openGoogleModal('register')">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Register Farm with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>or register your farm with</span></div>
+
+        <div class="pill-switch">
+          <button class="pill-opt active" id="regModeEmailBtn" type="button" onclick="switchRegMode('email')">Email &amp; Password</button>
+          <button class="pill-opt" id="regModePhoneBtn" type="button" onclick="switchRegMode('phone')">Phone Number (OTP)</button>
+        </div>
+
+        <form id="registerForm">
+          <div class="grid-2">
+            <div class="form-group"><label>Farmer / Grower Name</label><input type="text" id="regName" required placeholder="Your full name" /></div>
+            <div class="form-group"><label>Phone Number</label><input type="text" id="regPhone" placeholder="10-digit mobile" /></div>
+          </div>
+          <div class="form-group">
+            <label>Farm / Nursery Name *</label>
+            <input type="text" id="regFarmName" required placeholder="e.g., Green Valley Flower Farm" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" required placeholder="farm@example.com" /></div>
+            <div class="form-group"><label>Password (min 6 chars)</label><div class="pw-input-wrap"><input type="password" id="regPassword" required minlength="6" placeholder="Create password" /><button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility(this)">Show</button></div></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Farm City / Hub</label><input type="text" id="regCity" required value="Bengaluru" /></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="regPincode" placeholder="560001" /></div>
+          </div>
+          <div class="form-group"><label>Farm / Nursery Address</label><input type="text" id="regAddress" required placeholder="Village, Taluk, or Polyhouse road" /></div>
+          <button class="btn btn-seller auth-submit-btn" type="submit">Register Farm &amp; Continue</button>
+        </form>
+
+        <form id="phoneRegisterForm" style="display:none;">
+          <div class="grid-2">
+            <div class="form-group"><label>Farmer Name</label><input type="text" id="phRegName" required placeholder="Your full name" /></div>
+            <div class="form-group"><label>Farm / Nursery Name *</label><input type="text" id="phRegFarmName" required placeholder="e.g., Sunrise Flower Farm" /></div>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="phRegPhone" required placeholder="10-digit mobile number" />
+              <button class="btn btn-outline-seller btn-sm" type="button" style="white-space:nowrap;" onclick="sendOtp('register')">Send OTP</button>
+            </div>
+          </div>
+          <div id="regOtpDemoBanner" class="otp-banner" style="display:none;"></div>
+          <div class="grid-2">
+            <div class="form-group"><label>6-Digit OTP</label><input type="text" id="phRegOtp" required placeholder="Enter OTP" /></div>
+            <div class="form-group"><label>Password (min 6 chars)</label><input type="password" id="phRegPassword" required minlength="6" placeholder="Create password" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Farm City</label><input type="text" id="phRegCity" value="Bengaluru" required /></div>
+            <div class="form-group"><label>Farm Address</label><input type="text" id="phRegAddress" placeholder="Farm location" /></div>
+          </div>
+          <button class="btn btn-seller auth-submit-btn" type="submit">Register Farm with Phone</button>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD PANEL -->
+      <div id="forgotBox" style="display:none;">
+        <div class="form-group"><label>Registered Seller Email</label><input type="email" id="forgotEmail" placeholder="farm@example.com" /></div>
+        <button class="btn btn-outline-seller btn-sm" type="button" onclick="requestResetCode()" style="margin-bottom:14px;">Send 6-Digit Reset Code</button>
+        <div id="resetCodeBanner" class="otp-banner" style="display:none;"></div>
+        <div class="form-group"><label>Reset Code</label><input type="text" id="resetCodeInput" placeholder="Enter 6-digit code" /></div>
+        <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="resetNewPassword" placeholder="New password" /></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-seller" style="flex:1;" type="button" onclick="submitPasswordReset()">Update Password</button>
+          <button class="btn btn-outline" type="button" onclick="switchAuthTab('login')">Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Google Account Modal -->
+<div class="modal-backdrop" id="googleAuthModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <div>
+        <h3 id="googleModalTitle">Seller Sign-In with Google</h3>
+        <div style="font-size:0.78rem;color:var(--muted);">Farmer / Seller Account</div>
+      </div>
+    </div>
+    <input type="hidden" id="googleModalMode" value="login" />
+    <div class="form-group">
+      <label>Google Email (Gmail)</label>
+      <input type="email" id="googleEmailInput" required placeholder="yourfarm@gmail.com" />
+    </div>
+    <div id="googleRegExtra">
+      <div class="form-group"><label>Farmer Full Name</label><input type="text" id="googleNameInput" placeholder="Your full name" /></div>
+      <div class="form-group"><label>Farm / Nursery Name</label><input type="text" id="googleFarmInput" placeholder="e.g., Golden Rose Nursery" /></div>
+      <div class="form-group"><label>Farm City</label><input type="text" id="googleCityInput" value="Bengaluru" /></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-seller" style="flex:1;" type="button" id="googleConfirmBtn" onclick="submitGoogleAuth()">Continue</button>
+      <button class="btn btn-outline" type="button" onclick="closeGoogleModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PORTAL_ROLE = "seller";
+
+function setSeller3DCrop(title, imgSrc, glowColor, btn) {
+  const img = document.getElementById("seller3dImg");
+  const titleEl = document.getElementById("seller3dTitle");
+  const orb = document.getElementById("seller3dOrb");
+  if (img) {
+    img.classList.remove("bloom-spin-pop");
+    void img.offsetWidth;
+    img.src = imgSrc;
+    img.classList.add("bloom-spin-pop");
+  }
+  if (titleEl) titleEl.textContent = title;
+  if (orb) orb.style.background = `radial-gradient(circle, ${glowColor}, transparent 70%)`;
+  document.querySelectorAll("#sellerCropPicker .seller-benefit-chip").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function showRoleMismatch(errObj) {
+  const box = document.getElementById("roleMismatchBanner");
+  if (!box) return;
+  box.style.display = "block";
+  const link = errObj.redirect_login ? ` <a href="${errObj.redirect_login}" style="font-weight:700;text-decoration:underline;">Go to the correct portal &rarr;</a>` : "";
+  box.innerHTML = `${escapeHtml(errObj.message)}${link}`;
+}
+
+function clearAlerts() {
+  const box = document.getElementById("roleMismatchBanner");
+  if (box) box.style.display = "none";
+}
+
+function switchAuthTab(tab) {
+  clearAlerts();
+  document.getElementById("loginPanel").style.display = tab === "login" ? "block" : "none";
+  document.getElementById("registerPanel").style.display = tab === "register" ? "block" : "none";
+  document.getElementById("forgotBox").style.display = tab === "forgot" ? "block" : "none";
+  document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+  document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+  document.getElementById("mainAuthSwitcher").style.display = tab === "forgot" ? "none" : "grid";
+
+  const heading = document.getElementById("authHeading");
+  const sub = document.getElementById("authSubheading");
+  if (tab === "register") {
+    heading.textContent = "Partner Your Farm";
+    sub.textContent = "Open your direct-to-buyer flower storefront";
+  } else if (tab === "forgot") {
+    heading.textContent = "Reset seller password";
+    sub.textContent = "We will generate a 6-digit verification code";
+  } else {
+    heading.textContent = "Seller Hub Sign In";
+    sub.textContent = "Manage your flower listings, stock & incoming orders";
+  }
+}
+
+function switchLoginMode(mode) {
+  clearAlerts();
+  document.getElementById("loginForm").style.display = mode === "password" ? "block" : "none";
+  document.getElementById("phoneOtpLoginForm").style.display = mode === "otp" ? "block" : "none";
+  document.getElementById("loginModePwBtn").classList.toggle("active", mode === "password");
+  document.getElementById("loginModeOtpBtn").classList.toggle("active", mode === "otp");
+}
+
+function switchRegMode(mode) {
+  clearAlerts();
+  document.getElementById("registerForm").style.display = mode === "email" ? "block" : "none";
+  document.getElementById("phoneRegisterForm").style.display = mode === "phone" ? "block" : "none";
+  document.getElementById("regModeEmailBtn").classList.toggle("active", mode === "email");
+  document.getElementById("regModePhoneBtn").classList.toggle("active", mode === "phone");
+}
+
+function fillDemo(email, pw) {
+  clearAlerts();
+  switchLoginMode("password");
+  document.getElementById("loginIdentifier").value = email;
+  document.getElementById("loginPassword").value = pw;
+}
+
+function showCreatedThenPromptLogin(message, identifier) {
+  const banner = document.getElementById("accountCreatedBanner");
+  document.getElementById("accountCreatedText").textContent = message;
+  banner.style.display = "block";
+  switchAuthTab("login");
+  switchLoginMode("password");
+  if (identifier) {
+    document.getElementById("loginIdentifier").value = identifier;
+    document.getElementById("googleEmailInput").value = identifier.includes("@") ? identifier : "";
+  }
+  showToast("Seller account created! Please sign in.");
+}
+
+async function postAuth(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || "Request failed");
+    err.redirect_login = data.redirect_login;
+    throw err;
+  }
+  return data;
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlerts();
+  try {
+    await postAuth("/api/auth/login", {
+      identifier: document.getElementById("loginIdentifier").value,
+      password: document.getElementById("loginPassword").value,
+      expected_role: PORTAL_ROLE,
+    });
+    showToast("Signed in to Seller Hub!");
+    window.location.href = "/seller";
+  } catch (err) {
+    if (err.redirect_login) showRoleMismatch(err);
+    showToast(err.message, true);
+  }
+});
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await postAuth("/api/auth/register", {
+      role: PORTAL_ROLE,
+      name: document.getElementById("regName").value,
+      phone: document.getElementById("regPhone").value,
+      farm_name: document.getElementById("regFarmName").value,
+      email: document.getElementById("regEmail").value,
+      password: document.getElementById("regPassword").value,
+      city: document.getElementById("regCity").value,
+      pincode: document.getElementById("regPincode").value,
+      address: document.getElementById("regAddress").value,
+    });
+    document.getElementById("registerForm").reset();
+    showCreatedThenPromptLogin(res.message, res.login_identifier);
+  } catch (err) { showToast(err.message, true); }
+});
+
+async function sendOtp(purpose) {
+  const phoneEl = purpose === "register" ? document.getElementById("phRegPhone") : document.getElementById("loginOtpPhone");
+  const bannerEl = purpose === "register" ? document.getElementById("regOtpDemoBanner") : document.getElementById("loginOtpDemoBanner");
+  const codeEl = purpose === "register" ? document.getElementById("phRegOtp") : document.getElementById("loginOtpCode");
+  clearAlerts();
+  try {
+    const res = await postAuth("/api/auth/phone/send-otp", {
+      phone: phoneEl.value,
+      purpose,
+      expected_role: purpose === "login" ? PORTAL_ROLE : undefined,
+    });
+    bannerEl.style.display = "block";
+    bannerEl.innerHTML = `<strong>OTP Sent:</strong> Demo code is <b>${res.demo_otp}</b>`;
+    codeEl.value = res.demo_otp;
+    showToast(res.message);
+  } catch (err) {
+    if (err.redirect_login) showRoleMismatch(err);
+    showToast(err.message, true);
+  }
+}
+
+document.getElementById("phoneRegisterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await postAuth("/api/auth/phone/register", {
+      role: PORTAL_ROLE,
+      name: document.getElementById("phRegName").value,
+      farm_name: document.getElementById("phRegFarmName").value,
+      phone: document.getElementById("phRegPhone").value,
+      otp: document.getElementById("phRegOtp").value,
+      password: document.getElementById("phRegPassword").value,
+      city: document.getElementById("phRegCity").value,
+      address: document.getElementById("phRegAddress").value,
+    });
+    document.getElementById("phoneRegisterForm").reset();
+    showCreatedThenPromptLogin(res.message, res.login_identifier);
+  } catch (err) { showToast(err.message, true); }
+});
+
+document.getElementById("phoneOtpLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlerts();
+  try {
+    const res = await postAuth("/api/auth/phone/login", {
+      phone: document.getElementById("loginOtpPhone").value,
+      otp: document.getElementById("loginOtpCode").value,
+      expected_role: PORTAL_ROLE,
+    });
+    showToast(res.message);
+    window.location.href = "/seller";
+  } catch (err) {
+    if (err.redirect_login) showRoleMismatch(err);
+    showToast(err.message, true);
+  }
+});
+
+function openGoogleModal(mode) {
+  document.getElementById("googleModalMode").value = mode;
+  document.getElementById("googleModalTitle").textContent = mode === "register" ? "Register Farm with Google" : "Seller Sign-In with Google";
+  document.getElementById("googleConfirmBtn").textContent = mode === "register" ? "Create Farm Account" : "Sign In";
+  document.getElementById("googleRegExtra").style.display = mode === "register" ? "block" : "none";
+  document.getElementById("googleAuthModal").classList.add("open");
+}
+
+function closeGoogleModal() { document.getElementById("googleAuthModal").classList.remove("open"); }
+
+async function submitGoogleAuth() {
+  const mode = document.getElementById("googleModalMode").value;
+  clearAlerts();
+  try {
+    const res = await postAuth("/api/auth/google", {
+      mode,
+      role: PORTAL_ROLE,
+      expected_role: mode === "login" ? PORTAL_ROLE : undefined,
+      email: document.getElementById("googleEmailInput").value,
+      name: document.getElementById("googleNameInput").value,
+      farm_name: document.getElementById("googleFarmInput").value,
+      city: document.getElementById("googleCityInput").value,
+    });
+    closeGoogleModal();
+    if (mode === "register") showCreatedThenPromptLogin(res.message, res.login_identifier);
+    else { showToast(res.message); window.location.href = "/seller"; }
+  } catch (err) {
+    closeGoogleModal();
+    if (err.redirect_login) showRoleMismatch(err);
+    showToast(err.message, true);
+  }
+}
+
+async function requestResetCode() {
+  try {
+    const res = await postAuth("/api/auth/forgot-password", { email: document.getElementById("forgotEmail").value });
+    const banner = document.getElementById("resetCodeBanner");
+    banner.style.display = "block";
+    banner.innerHTML = `<strong>Demo Reset Code:</strong> ${res.demo_reset_code}`;
+    document.getElementById("resetCodeInput").value = res.demo_reset_code;
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function submitPasswordReset() {
+  try {
+    const res = await postAuth("/api/auth/reset-password", {
+      email: document.getElementById("forgotEmail").value,
+      reset_code: document.getElementById("resetCodeInput").value,
+      new_password: document.getElementById("resetNewPassword").value,
+    });
+    showToast(res.message);
+    switchAuthTab("login");
+  } catch (err) { showToast(err.message, true); }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Flower Market – Online Flower Buying &amp; Selling Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+{% set role = current_user.role if current_user else '' %}
+{% set is_auth_screen = request.path in ('/login', '/auth', '/register', '/buyer/login', '/buyer/register', '/seller/login', '/seller/register', '/admin/login') %}
+<body class="{% if role == 'seller' %}theme-seller{% elif role == 'buyer' %}theme-buyer{% elif role == 'admin' %}theme-admin{% endif %}" data-logged-in="{{ 'true' if current_user else 'false' }}" data-role="{{ role }}">
+  {% if current_user %}
+    <canvas id="flowerAnimationCanvas" class="flower-canvas" aria-hidden="true"></canvas>
+  {% endif %}
+
+  {% if role == 'buyer' %}
+  <script>window.USER_WISHLIST_IDS = {{ wishlist_ids|tojson }};</script>
+  {% else %}
+  <script>window.USER_WISHLIST_IDS = [];</script>
+  {% endif %}
+
+  {% if not is_auth_screen %}
+  <div class="topbar-promo {% if role == 'seller' %}seller-promo{% endif %}">
+    {% if role == 'seller' %}
+      &#127803; Farmer / Seller Hub • 95% Direct Payout • Zero Middlemen • Live Mandi Benchmarks &amp; AI Crop Forecast
+    {% elif role == 'admin' %}
+      &#128737; Flower Market Admin Control Center • Farm Verification • Mandi Rates &amp; Support
+    {% else %}
+      &#127800; Direct Farmer-to-Customer Marketplace • Color-Verified Dawn Harvests • Auto Bulk Wedding Discounts
+    {% endif %}
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% if role == 'seller' %}{{ url_for('pages.seller_dashboard') }}{% elif role == 'admin' %}{{ url_for('pages.admin_dashboard') }}{% else %}{{ url_for('pages.home') }}{% endif %}">
+        <span class="brand-badge">{% if role == 'seller' %}&#127803;{% else %}&#127800;{% endif %}</span>
+        <span>Flower Market {% if role == 'seller' %}<small class="brand-role-tag seller-tag">Seller</small>{% elif role == 'buyer' %}<small class="brand-role-tag buyer-tag">Buyer</small>{% elif role == 'admin' %}<small class="brand-role-tag admin-tag">Admin</small>{% endif %}</span>
+      </a>
+
+      <nav class="nav-links" id="mainNavLinks">
+        {% if role == 'seller' %}
+          <a class="nav-link {% if request.path in ('/seller', '/sell') %}active{% endif %}" href="{{ url_for('pages.seller_dashboard') }}">Seller Hub</a>
+          <a class="nav-link {% if request.path == '/seller/inventory' %}active{% endif %}" href="{{ url_for('pages.seller_inventory') }}">My Inventory</a>
+          <a class="nav-link {% if request.path == '/seller/orders' %}active{% endif %}" href="{{ url_for('pages.seller_orders') }}">
+            Incoming Orders {% if pending_seller_orders %}<span class="count-pill">{{ pending_seller_orders }}</span>{% endif %}
+          </a>
+          <a class="nav-link {% if request.path == '/seller/reviews' %}active{% endif %}" href="{{ url_for('pages.seller_reviews_page') }}">Farm Reviews</a>
+          <a class="nav-link {% if request.path == '/seller/insights' %}active{% endif %}" href="{{ url_for('pages.seller_insights') }}">Mandi &amp; AI</a>
+          <a class="nav-link {% if request.path == '/contact' %}active{% endif %}" href="{{ url_for('pages.contact_page') }}">Support</a>
+        {% elif role == 'admin' %}
+          <a class="nav-link {% if request.path == '/admin' %}active{% endif %}" href="{{ url_for('pages.admin_dashboard') }}">Admin Dashboard</a>
+          <a class="nav-link {% if request.path == '/contact' %}active{% endif %}" href="{{ url_for('pages.contact_page') }}">Support Desk</a>
+        {% else %}
+          <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('pages.home') }}">Home</a>
+          <a class="nav-link {% if request.path == '/shop' %}active{% endif %}" href="{{ url_for('pages.shop') }}">Shop</a>
+          <a class="nav-link {% if request.path == '/categories' %}active{% endif %}" href="{{ url_for('pages.categories_page') }}">Categories</a>
+          <a class="nav-link {% if request.path == '/compare' %}active{% endif %}" href="{{ url_for('pages.compare_page') }}">Compare</a>
+          {% if current_user %}
+            <a class="nav-link {% if request.path == '/wishlist' %}active{% endif %}" href="{{ url_for('pages.wishlist_page') }}">Wishlist <span class="count-pill" id="navWishCount">{{ wishlist_count }}</span></a>
+          {% endif %}
+          <a class="nav-link {% if request.path == '/market-prices' %}active{% endif %}" href="{{ url_for('pages.market_prices_page') }}">Market Prices</a>
+          <a class="nav-link {% if request.path == '/demand-prediction' %}active{% endif %}" href="{{ url_for('pages.demand_prediction_page') }}">Demand AI</a>
+          {% if current_user %}
+            <a class="nav-link {% if request.path == '/orders' %}active{% endif %}" href="{{ url_for('pages.orders_page') }}">My Orders</a>
+          {% endif %}
+          <a class="nav-link {% if request.path == '/contact' %}active{% endif %}" href="{{ url_for('pages.contact_page') }}">Contact</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <div class="notif-wrap">
+            <button class="icon-btn" id="notifBtn" type="button" title="Notifications">
+              &#128276; <span class="count-pill" id="navNotifCount">{{ unread_notifications }}</span>
+            </button>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong>Notifications</strong>
+                <button class="btn btn-outline btn-sm" type="button" onclick="markAllNotificationsRead()">Mark read</button>
+              </div>
+              <div id="notifList">Loading...</div>
+            </div>
+          </div>
+
+          {% if role == 'buyer' %}
+          <a class="icon-btn" href="{{ url_for('pages.cart_page') }}" title="Shopping Cart">
+            &#128722; <span class="count-pill" id="navCartCount">{{ cart_count }}</span>
+          </a>
+          {% elif role == 'seller' %}
+          <a class="btn btn-seller btn-sm" href="{{ url_for('pages.seller_inventory') }}#add">+ Add Flower</a>
+          {% endif %}
+
+          <a class="icon-btn" href="{{ url_for('pages.profile_page') }}" title="Profile">
+            &#128100; <span>{{ current_user.name.split()[0] }}</span>
+          </a>
+        {% else %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('pages.buyer_login_page') }}">Buyer Login</a>
+          <a class="btn btn-seller btn-sm" href="{{ url_for('pages.seller_login_page') }}">Seller Login</a>
+        {% endif %}
+        <button class="mobile-toggle" id="mobileNavToggle" type="button">&#9776;</button>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if not is_auth_screen %}
+  <footer class="site-footer {% if role == 'seller' %}seller-footer{% endif %}">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 style="font-size:1.15rem;">{% if role == 'seller' %}&#127803; Flower Market • Seller Hub{% else %}&#127800; Flower Market{% endif %}</h4>
+          <p style="font-size:0.88rem;color:#dfc0d4;max-width:340px;">
+            {% if role == 'seller' %}
+              Dedicated farmer &amp; nursery selling platform. List morning harvests, manage live stock, fulfill customer orders, and earn 95%+ directly.
+            {% else %}
+              Connecting local flower farmers directly with households, temples, florists, and wedding organizers. Fresh dawn harvests with transparent daily mandi pricing.
+            {% endif %}
+          </p>
+        </div>
+
+        {% if role == 'seller' %}
+        <div>
+          <h4>Seller Tools</h4>
+          <a href="{{ url_for('pages.seller_dashboard') }}">Seller Overview Hub</a>
+          <a href="{{ url_for('pages.seller_inventory') }}">My Flower Inventory</a>
+          <a href="{{ url_for('pages.seller_orders') }}">Incoming Orders</a>
+          <a href="{{ url_for('pages.seller_reviews_page') }}">Farm Ratings &amp; Reviews</a>
+        </div>
+        <div>
+          <h4>Growth &amp; Intelligence</h4>
+          <a href="{{ url_for('pages.seller_insights') }}">Mandi Rate Benchmarks</a>
+          <a href="{{ url_for('pages.seller_insights') }}">AI Crop Demand Forecast</a>
+          <a href="{{ url_for('pages.profile_page') }}">Farm Profile &amp; Verification</a>
+          <a href="{{ url_for('pages.contact_page') }}">Farmer Support Desk</a>
+        </div>
+        <div>
+          <h4>Seller Account</h4>
+          <p style="font-size:0.82rem;color:#cfe8d6;">
+            Signed in as: <strong>{{ current_user.farm_name or current_user.name }}</strong><br/>
+            Portal: Farmer / Seller Only<br/>
+            <a href="javascript:void(0)" onclick="logoutUser()" style="color:#ffd166;margin-top:6px;">Sign Out &amp; Switch Portal</a>
+          </p>
+        </div>
+        {% else %}
+        <div>
+          <h4>Buyer Marketplace</h4>
+          <a href="{{ url_for('pages.shop') }}">Flower Shop</a>
+          <a href="{{ url_for('pages.categories_page') }}">{{ nav_categories|length }} Flower Categories</a>
+          <a href="{{ url_for('pages.compare_page') }}">Price Comparison</a>
+          <a href="{{ url_for('pages.wishlist_page') }}">Saved Wishlist</a>
+        </div>
+        <div>
+          <h4>Smart Buyer Tools</h4>
+          <a href="{{ url_for('pages.market_prices_page') }}">Daily Market Rates</a>
+          <a href="{{ url_for('pages.demand_prediction_page') }}">AI Demand Prediction</a>
+          <a href="{{ url_for('pages.orders_page') }}">Track My Orders</a>
+          <a href="{{ url_for('pages.contact_page') }}">Support &amp; Complaints</a>
+        </div>
+        <div>
+          <h4>Portals</h4>
+          {% if current_user %}
+            <p style="font-size:0.82rem;color:#dfc0d4;">
+              Signed in as: <strong>{{ current_user.name }}</strong> ({{ current_user.role|title }})<br/>
+              <a href="javascript:void(0)" onclick="logoutUser()" style="color:#f7c1d6;margin-top:6px;">Sign Out &amp; Switch Portal</a>
+            </p>
+          {% else %}
+            <a href="{{ url_for('pages.buyer_login_page') }}">Buyer Login / Sign Up</a>
+            <a href="{{ url_for('pages.seller_login_page') }}">Seller / Farmer Login</a>
+            <a href="{{ url_for('pages.admin_login_page') }}">Admin Control Login</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:16px;font-size:0.82rem;color:#cfaec4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>Flower Market – Separate Buyer &amp; Seller Portals</span>
+        <span>Flask • MongoDB • Scikit-Learn Demand AI • Razorpay Test Mode</span>
+      </div>
+    </div>
+  </footer>
+  {% endif %}
+
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" title="Back to top" aria-label="Back to top">&#8593; Top</button>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Compare Flower Prices – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Compare Flower Prices Across Farmers</h2>
+        <p>See side-by-side prices, colors, harvest freshness, bulk discounts, and distance for the same flower</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;min-width:240px;flex:1;">
+          <label>Select Flower Category</label>
+          <select id="cmpCategory" onchange="loadComparisons()">
+            <option value="all">All Categories</option>
+            {% for c in nav_categories %}
+              <option value="{{ c.name }}" {% if initial_category == c.name %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:240px;flex:1;">
+          <label>Search Flower Name or Color</label>
+          <input type="text" id="cmpQuery" placeholder="e.g., Red Rose, White Lotus, Yellow Marigold" />
+        </div>
+        <button class="btn btn-primary" type="button" onclick="loadComparisons()">Compare Sellers</button>
+      </div>
+    </div>
+
+    <div id="compareResults"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadComparisons() {
+  const category = document.getElementById("cmpCategory").value;
+  const q = document.getElementById("cmpQuery").value;
+  const box = document.getElementById("compareResults");
+
+  try {
+    const data = await apiFetch("/api/compare?" + new URLSearchParams({ category, q }));
+    const grouped = data.grouped || {};
+    const keys = Object.keys(grouped);
+    if (!keys.length) {
+      box.innerHTML = '<div class="card"><div class="card-body">No flower listings found for comparison.</div></div>';
+      return;
+    }
+
+    box.innerHTML = keys
+      .map((cat) => {
+        const list = grouped[cat];
+        const minPrice = Math.min(...list.map((x) => x.price));
+        return `
+        <div style="margin-bottom:28px;">
+          <h3 style="margin-bottom:10px;color:var(--green-700);">${escapeHtml(cat)} (${list.length} seller offers)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Farmer / Farm</th>
+                  <th>Flower &amp; Color</th>
+                  <th>Location &amp; Distance</th>
+                  <th>Freshness &amp; Harvest</th>
+                  <th>Direct Price</th>
+                  <th>Bulk Discount</th>
+                  <th>Rating</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list
+                  .map(
+                    (f) => `
+                  <tr style="${f.price === minPrice ? "background:var(--green-50);" : ""}">
+                    <td>
+                      <strong>${escapeHtml(f.farm_name)}</strong>
+                      ${f.seller_verified ? '<span class="badge badge-green">Verified</span>' : ""}
+                      <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(f.seller_name)}</div>
+                    </td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <img src="${escapeHtml(f.image_url)}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" />
+                        <div>
+                          <a href="/product/${f._id}" style="font-weight:700;">${escapeHtml(f.name)}</a>
+                          <div>${colorSwatchHtml(f.color)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>${escapeHtml(f.city)}<br/><span style="font-size:0.78rem;color:var(--muted);">~${f.distance_km} km</span></td>
+                    <td>
+                      <span class="badge badge-green">${f.freshness.freshness_pct}% Fresh</span>
+                      <div style="font-size:0.76rem;color:var(--muted);">${escapeHtml(f.freshness.age_text)}</div>
+                    </td>
+                    <td>
+                      <strong style="font-size:1.05rem;color:var(--green-700);">&#8377;${f.price}/${escapeHtml(f.unit)}</strong>
+                      ${f.price === minPrice ? '<div><span class="badge badge-pink">Lowest Price</span></div>' : ""}
+                    </td>
+                    <td>${f.bulk_available ? `-${f.bulk_discount_pct}% on ${f.min_bulk_qty}+` : "Retail"}</td>
+                    <td>&#11088; ${f.rating || 5.0}</td>
+                    <td><button class="btn btn-primary btn-sm" type="button" onclick="addToCart('${f._id}', 1)">Add to Cart</button></td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      })
+      .join("");
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+document.addEventListener("DOMContentLoaded", loadComparisons);
+</script>
+{% endblock %}

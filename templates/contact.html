@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Contact & Support – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container grid-2" style="align-items:start;">
+    <div class="card"><div class="card-body" style="padding:24px;">
+      <h2 style="margin-bottom:6px;">Contact Support &amp; File Complaint</h2>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">Questions about bulk wedding orders, farm verification, or delivery issues? Submit a ticket to our Admin team.</p>
+      <form id="contactForm">
+        <div class="grid-2">
+          <div class="form-group"><label>Your Name</label><input type="text" id="cntName" value="{{ current_user.name if current_user else '' }}" required /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="cntEmail" value="{{ current_user.email if current_user else '' }}" required /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Subject</label><input type="text" id="cntSubject" required placeholder="Order inquiry, quality issue, bulk quote..." /></div>
+          <div class="form-group"><label>Order Number (Optional)</label><input type="text" id="cntOrder" value="{{ request.args.get('order', '') }}" placeholder="FM-2026-..." /></div>
+        </div>
+        <div class="form-group"><label>Message / Details</label><textarea id="cntMsg" rows="4" required placeholder="Describe your query or complaint..."></textarea></div>
+        <button class="btn btn-primary" type="submit">Submit to Admin Support</button>
+      </form>
+    </div></div>
+    <div class="card"><div class="card-body" style="padding:24px;">
+      <h3 style="margin-bottom:10px;">Your Support Tickets</h3>
+      <div id="myTicketsBox" style="color:var(--muted);font-size:0.9rem;">Loading tickets...</div>
+    </div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadMyTickets() {
+  const box = document.getElementById("myTicketsBox");
+  try {
+    const data = await apiFetch("/api/complaints");
+    const rows = data.complaints || [];
+    if (!rows.length) { box.textContent = "No support tickets submitted yet."; return; }
+    box.innerHTML = rows.map((c) => `<div style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:10px;"><div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(c.subject)}</strong><span class="badge ${c.status === "Resolved" ? "badge-green" : "badge-pink"}">${escapeHtml(c.status)}</span></div><p style="font-size:0.84rem;margin:4px 0;">${escapeHtml(c.message)}</p>${c.admin_reply ? `<div style="font-size:0.82rem;color:var(--green-700);"><strong>Admin Reply:</strong> ${escapeHtml(c.admin_reply)}</div>` : ""}</div>`).join("");
+  } catch { box.textContent = "Sign in to view your ticket history."; }
+}
+document.getElementById("contactForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiFetch("/api/complaints", { method: "POST", body: { name: document.getElementById("cntName").value, email: document.getElementById("cntEmail").value, subject: document.getElementById("cntSubject").value, order_number: document.getElementById("cntOrder").value, message: document.getElementById("cntMsg").value } });
+    showToast(res.message); document.getElementById("cntSubject").value = ""; document.getElementById("cntMsg").value = ""; loadMyTickets();
+  } catch (err) { showToast(err.message, true); }
+});
+document.addEventListener("DOMContentLoaded", loadMyTickets);
+</script>
+{% endblock %}

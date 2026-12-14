@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Checkout & Payment – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>Checkout &amp; Direct Farm Order</h2><p>Pay securely using Razorpay (Test Mode) or choose Cash on Delivery</p></div></div>
+    <div class="grid-2" style="grid-template-columns:1.35fr 1fr;align-items:start;">
+      <div class="card"><div class="card-body" style="padding:24px;">
+        <h3 style="margin-bottom:14px;">Delivery &amp; Order Details</h3>
+        <form id="checkoutForm">
+          <div class="grid-2">
+            <div class="form-group"><label>Receiver Phone</label><input type="text" id="chkPhone" value="{{ current_user.phone or '' }}" required placeholder="10-digit phone" /></div>
+            <div class="form-group"><label>Order Type</label>
+              <select id="chkOrderType">
+                <option value="household">Household / Daily Pooja</option>
+                <option value="wedding_bulk">Marriage Hall / Wedding Bulk Order</option>
+                <option value="temple_bulk">Temple Festival Bulk Order</option>
+                <option value="event_bulk">Event Organizer / Florist</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Full Delivery Address</label><textarea id="chkAddress" rows="2" required>{{ current_user.address or '' }}</textarea></div>
+          <div class="form-group"><label>Delivery Instructions / Event Time (Optional)</label><input type="text" id="chkNotes" placeholder="e.g., Deliver before 6:30 AM at Mandapa gate" /></div>
+          <h4 style="margin:14px 0 8px;">Payment Method</h4>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <label class="card" style="padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px;"><input type="radio" name="payMethod" value="razorpay_test" checked style="width:auto;" /><div><strong>Razorpay Online (Test Mode)</strong><div style="font-size:0.78rem;color:var(--muted);">UPI, Cards, Netbanking Test Sandbox</div></div></label>
+            <label class="card" style="padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px;"><input type="radio" name="payMethod" value="cod" style="width:auto;" /><div><strong>Cash on Delivery (COD)</strong><div style="font-size:0.78rem;color:var(--muted);">Pay upon fresh morning delivery</div></div></label>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Place Order</button>
+        </form>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3 style="margin-bottom:12px;">Items in Your Order</h3>
+        <div id="chkItems">Loading...</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <div style="display:flex;justify-content:space-between;font-size:1.15rem;"><strong>Payable Total</strong><strong style="color:var(--green-700);" id="chkTotal">&#8377;0</strong></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+<div class="modal-backdrop" id="rzpModal"><div class="modal-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div><span class="badge badge-pink">TEST MODE</span><h3 style="margin-top:4px;">Razorpay Demo Checkout</h3></div><strong style="font-size:1.25rem;color:var(--green-700);" id="rzpAmountDisplay">&#8377;0</strong></div>
+  <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">Razorpay Order ID: <code id="rzpOrderId">-</code><br/>Select a simulated test payment method below.</p>
+  <div class="form-group"><label>Test Instrument</label><select id="rzpInstrument"><option value="upi">Test UPI (success@razorpay)</option><option value="card">Test Visa Card (4111 •••• 1111)</option><option value="netbanking">Test NetBanking (SBI Demo)</option></select></div>
+  <div style="display:flex;gap:10px;margin-top:14px;"><button class="btn btn-primary" style="flex:1;" type="button" onclick="confirmRazorpayTestPayment()">Pay Now (Simulate Success)</button><button class="btn btn-outline" type="button" onclick="closeRzpModal()">Cancel</button></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+let pendingCheckoutPayload = null;
+async function loadCheckoutSummary() {
+  const data = await apiFetch("/api/cart");
+  if (!data.items.length) { window.location.href = "/cart"; return; }
+  document.getElementById("chkItems").innerHTML = data.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:8px;"><span>${escapeHtml(i.name)} × ${i.quantity} ${escapeHtml(i.unit)}</span><strong>&#8377;${i.line_total}</strong></div>`).join("");
+  document.getElementById("chkTotal").innerHTML = `&#8377;${data.total}`;
+  document.getElementById("rzpAmountDisplay").innerHTML = `&#8377;${data.total}`;
+}
+document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const paymentMethod = document.querySelector('input[name="payMethod"]:checked').value;
+  pendingCheckoutPayload = { phone: document.getElementById("chkPhone").value, delivery_address: document.getElementById("chkAddress").value, order_type: document.getElementById("chkOrderType").value, notes: document.getElementById("chkNotes").value, payment_method: paymentMethod };
+  if (paymentMethod === "cod") await finalizeOrder(pendingCheckoutPayload);
+  else {
+    try {
+      const rzp = await apiFetch("/api/payment/razorpay/create-order", { method: "POST" });
+      document.getElementById("rzpOrderId").textContent = rzp.razorpay_order_id;
+      document.getElementById("rzpModal").classList.add("open");
+    } catch (err) { showToast(err.message, true); }
+  }
+});
+function closeRzpModal() { document.getElementById("rzpModal").classList.remove("open"); }
+async function confirmRazorpayTestPayment() { closeRzpModal(); await finalizeOrder({ ...pendingCheckoutPayload, razorpay_payment_id: "pay_test_" + Math.random().toString(36).substring(2, 10) }); }
+async function finalizeOrder(payload) { try { const res = await apiFetch("/api/orders", { method: "POST", body: payload }); showToast(res.message); setTimeout(() => (window.location.href = "/orders"), 800); } catch (err) { showToast(err.message, true); } }
+document.addEventListener("DOMContentLoaded", loadCheckoutSummary);
+</script>
+{% endblock %}

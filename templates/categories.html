@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Flower Categories – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>All {{ categories_detailed|length }} Flower Categories</h2>
+        <p>Explore seasonal availability, regional names, and direct-from-farmer starting prices</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('pages.shop') }}">Browse All Listings</a>
+    </div>
+
+    <div class="grid-3">
+      {% for c in categories_detailed %}
+      <div class="card product-card-3d">
+        <div class="product-img-wrap">
+          <img src="{{ c.image_url }}" alt="{{ c.name }}" />
+          <span class="badge badge-green fresh-float">{{ c.listing_count }} Farm Listings</span>
+        </div>
+        <div class="card-body">
+          <h3 style="margin-bottom:2px;">{{ c.name }}</h3>
+          <div style="font-size:0.82rem;color:var(--pink-600);font-weight:600;margin-bottom:6px;">{{ c.local_name }}</div>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">{{ c.description }}</p>
+          <div style="font-size:0.82rem;color:var(--green-700);margin-bottom:12px;">
+            <strong>Season:</strong> {{ c.season }}<br/>
+            {% if c.starting_price %}
+              <strong>Starting from:</strong> &#8377;{{ c.starting_price|int }} / {{ c.starting_unit }}
+            {% else %}
+              <span>Currently restocking</span>
+            {% endif %}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn btn-primary btn-sm" style="flex:1;" href="{{ url_for('pages.shop', category=c.name) }}">Shop {{ c.name.split(' ')[0] }}</a>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('pages.compare_page', category=c.name) }}">Compare Prices</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Flower Shop – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Fresh Flower Marketplace</h2>
+        <p>Search by flower name, filter by category, exact color, price, nearby city, or bulk wedding eligibility</p>
+      </div>
+      <a class="btn btn-pink btn-sm" href="{{ url_for('pages.compare_page') }}">Compare Seller Prices</a>
+    </div>
+
+    <div class="vibe-bar" style="margin-bottom:16px;" role="tablist" aria-label="Quick buyer filters">
+      <button type="button" class="vibe-pill active" onclick="applyQuickShopPreset('all', false, this)">All Fresh Blooms</button>
+      <button type="button" class="vibe-pill" onclick="applyQuickShopPreset('Rose', false, this)">Romantic Roses</button>
+      <button type="button" class="vibe-pill" onclick="applyQuickShopPreset('Jasmine (Mallige)', false, this)">Temple &amp; Garland Jasmine</button>
+      <button type="button" class="vibe-pill" onclick="applyQuickShopPreset('Marigold (Chendu Hoovu)', false, this)">Wedding Marigolds</button>
+      <button type="button" class="vibe-pill" onclick="applyQuickShopPreset('Orchid', false, this)">Exotic Orchids</button>
+      <button type="button" class="vibe-pill" onclick="applyQuickShopPreset('all', true, this)">Bulk Event Discounts</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="form-group" style="margin:0;">
+        <label>Search Flowers or Farms</label>
+        <input type="text" id="filterQ" value="{{ initial_q }}" placeholder="Red Rose, White Lotus, Yellow Marigold..." />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Category</label>
+        <select id="filterCategory">
+          <option value="all">All Categories</option>
+          {% for c in nav_categories %}
+            <option value="{{ c.name }}" {% if initial_category == c.name %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Color</label>
+        <select id="filterColor">
+          <option value="all">All Colors</option>
+          {% for col in colors %}
+            <option value="{{ col }}" {% if initial_color == col %}selected{% endif %}>{{ col }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Farm City</label>
+        <select id="filterCity">
+          <option value="all">All Cities</option>
+          {% for ct in cities %}
+            <option value="{{ ct }}" {% if initial_city == ct %}selected{% endif %}>{{ ct }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Max Price (&#8377;)</label>
+        <input type="number" id="filterMaxPrice" placeholder="e.g. 500" min="0" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Sort By</label>
+        <select id="filterSort">
+          <option value="featured">Featured &amp; Fresh</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="nearest">Nearest Farms First</option>
+          <option value="freshness">Harvest Freshness</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;white-space:nowrap;cursor:pointer;">
+          <input type="checkbox" id="filterBulk" style="width:auto;" /> Bulk Only
+        </label>
+        <button class="btn btn-primary" type="button" onclick="loadShopFlowers()">Apply</button>
+      </div>
+    </div>
+
+    <div id="shopCount" style="color:var(--muted);font-size:0.88rem;margin-bottom:14px;">Loading flowers...</div>
+    <div class="grid-4" id="shopGrid"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+{% endblock %}

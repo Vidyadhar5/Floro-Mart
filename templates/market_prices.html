@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Daily Live Flower Market Prices – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Daily Live Flower Market Prices</h2>
+        <p>Compare daily mandi rates (min / modal / max) against direct farmer prices on Flower Market</p>
+      </div>
+      <a class="btn btn-pink btn-sm" href="{{ url_for('pages.demand_prediction_page') }}">View AI Demand Forecast</a>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+          <label>Filter Category</label>
+          <select id="mpCat" onchange="loadMarketRates()">
+            <option value="all">All 10 Categories</option>
+            {% for c in nav_categories %}<option value="{{ c.name }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+          <label>Filter Mandi / City</label>
+          <input type="text" id="mpMarket" placeholder="Bengaluru, Mysuru, Madurai, Hosur..." oninput="loadMarketRates()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Flower Category</th><th>Mandi / Market Hub</th><th>Min Rate</th><th>Modal Rate</th><th>Max Rate</th><th>Daily Change</th><th>Direct Farmer Min</th><th>Action</th></tr>
+        </thead>
+        <tbody id="marketRatesBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadMarketRates() {
+  const category = document.getElementById("mpCat").value;
+  const market = document.getElementById("mpMarket").value;
+  const body = document.getElementById("marketRatesBody");
+  try {
+    const data = await apiFetch("/api/market-prices?" + new URLSearchParams({ category, market }));
+    const rows = data.market_prices || [];
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="8">No market rates found.</td></tr>'; return; }
+    body.innerHTML = rows.map((r) => {
+      const up = r.change_pct >= 0;
+      const directCell = r.direct_farmer_min ? `<strong style="color:var(--green-700);">&#8377;${r.direct_farmer_min}/${escapeHtml(r.direct_unit)}</strong>` : '<span style="color:var(--muted);">Check Shop</span>';
+      return `<tr><td><strong>${escapeHtml(r.category)}</strong></td><td>${escapeHtml(r.market_name)}</td><td>&#8377;${r.min_price}/${escapeHtml(r.unit)}</td><td><strong>&#8377;${r.modal_price}/${escapeHtml(r.unit)}</strong></td><td>&#8377;${r.max_price}/${escapeHtml(r.unit)}</td><td><span class="badge ${up ? "badge-green" : "badge-pink"}">${up ? "+" : ""}${r.change_pct}%</span></td><td>${directCell}</td><td><a class="btn btn-outline btn-sm" href="/shop?category=${encodeURIComponent(r.category)}">Buy Direct</a></td></tr>`;
+    }).join("");
+  } catch (err) { showToast(err.message, true); }
+}
+document.addEventListener("DOMContentLoaded", loadMarketRates);
+</script>
+{% endblock %}

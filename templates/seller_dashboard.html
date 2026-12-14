@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Seller Hub – {{ current_user.farm_name or current_user.name }}{% endblock %}
+{% block content %}
+<section class="seller-hero-banner">
+  <div class="container seller-hero-inner">
+    <div>
+      <div class="seller-pill">&#127803; Farmer / Seller Control Hub • 95% Direct Payout</div>
+      <h1>{{ current_user.farm_name or current_user.name }}</h1>
+      <p>
+        Grower: <strong>{{ current_user.name }}</strong> • &#128205; {{ current_user.city or 'Bengaluru' }} •
+        {% if current_user.verified %}
+          <span class="badge badge-seller">&#10003; Admin Verified Farm</span>
+        {% else %}
+          <span class="badge badge-amber">&#9203; Verification Pending Admin Review</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="seller-hero-actions">
+      <a class="btn btn-seller" href="{{ url_for('pages.seller_inventory') }}#add">+ List New Flower</a>
+      <a class="btn btn-outline-seller" href="{{ url_for('pages.seller_orders') }}">Process Orders ({{ pending_seller_orders }} Pending)</a>
+      <a class="btn btn-outline" href="{{ url_for('pages.seller_insights') }}">Mandi &amp; AI Planner</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3 seller-kpi-grid" style="margin-bottom:26px;">
+      <div class="card seller-kpi-card">
+        <div class="card-body">
+          <span class="kpi-label">Total Direct Farm Earnings (95%)</span>
+          <h3 id="hubEarnings" class="kpi-val" style="color:#15803d;">&#8377;0</h3>
+          <div id="hubEarningsSplit" class="kpi-sub">Paid: &#8377;0 • COD Pending: &#8377;0</div>
+        </div>
+      </div>
+      <div class="card seller-kpi-card">
+        <div class="card-body">
+          <span class="kpi-label">Orders Needing Action</span>
+          <h3 id="hubPendingOrders" class="kpi-val" style="color:#d97706;">0</h3>
+          <div id="hubOrderTotal" class="kpi-sub">0 total orders • 0 delivered</div>
+        </div>
+      </div>
+      <div class="card seller-kpi-card">
+        <div class="card-body">
+          <span class="kpi-label">Inventory Health</span>
+          <h3 id="hubListings" class="kpi-val">0 Active</h3>
+          <div id="hubStockMeta" class="kpi-sub">0 paused • 0 low stock alerts</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:26px;align-items:start;">
+      <!-- Category Revenue Breakdown -->
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.2rem;">Revenue by Flower Category</h2>
+              <p style="font-size:0.84rem;">Live sales performance across your varieties</p>
+            </div>
+            <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_insights') }}">Mandi Rates</a>
+          </div>
+          <div id="hubCategoryBars">Loading analytics...</div>
+        </div>
+      </div>
+
+      <!-- Order Pipeline Summary -->
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.2rem;">Fulfillment Pipeline</h2>
+              <p style="font-size:0.84rem;">Track orders from Pending to Delivered</p>
+            </div>
+            <span class="badge badge-amber" id="hubRatingBadge">&#11088; 5.0 Farm Rating</span>
+          </div>
+          <div id="hubPipelineGrid" class="pipeline-stat-grid">Loading pipeline...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Low Stock Quick Restock -->
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.2rem;">Low Stock Alerts (&lt; 15 Units)</h2>
+              <p style="font-size:0.84rem;">Quickly restock morning harvest quantities</p>
+            </div>
+            <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_inventory') }}">All Inventory</a>
+          </div>
+          <div id="hubLowStockList">Checking stock levels...</div>
+        </div>
+      </div>
+
+      <!-- Recent Incoming Orders -->
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.2rem;">Latest Incoming Orders</h2>
+              <p style="font-size:0.84rem;">Accept or update fulfillment immediately</p>
+            </div>
+            <a class="btn btn-seller btn-sm" href="{{ url_for('pages.seller_orders') }}">Open Fulfillment Center</a>
+          </div>
+          <div id="hubRecentOrders">Loading recent orders...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const SELLER_ID = "{{ current_user._id }}";
+
+async function loadSellerHub() {
+  try {
+    const [analytics, ordData] = await Promise.all([
+      apiFetch("/api/seller/analytics"),
+      apiFetch("/api/orders?scope=seller"),
+    ]);
+
+    const st = analytics.stats || {};
+    document.getElementById("hubEarnings").innerHTML = `&#8377;${Number(st.total_earnings || 0).toLocaleString("en-IN")}`;
+    document.getElementById("hubEarningsSplit").innerHTML = `Paid: &#8377;${st.paid_earnings || 0} • COD Pending: &#8377;${st.pending_cod || 0}`;
+    document.getElementById("hubPendingOrders").textContent = String(st.pending_orders || 0);
+    document.getElementById("hubOrderTotal").textContent = `${st.total_orders || 0} total orders • ${st.delivered_orders || 0} delivered`;
+    document.getElementById("hubListings").textContent = `${st.active_listings || 0} Active`;
+    document.getElementById("hubStockMeta").textContent = `${st.paused_listings || 0} paused • ${st.low_stock_count || 0} low stock alerts`;
+    document.getElementById("hubRatingBadge").innerHTML = `&#11088; ${st.avg_rating || 5.0} (${st.review_count || 0} reviews)`;
+
+    // Category Revenue Bars
+    const catRev = analytics.category_revenue || {};
+    const catEntries = Object.entries(catRev).sort((a, b) => b[1] - a[1]);
+    const catBox = document.getElementById("hubCategoryBars");
+    if (!catEntries.length) {
+      catBox.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No sales recorded yet. Publish fresh flowers and fulfill orders to see category breakdown.</p>';
+    } else {
+      const maxRev = Math.max(...catEntries.map((x) => x[1]), 1);
+      catBox.innerHTML = catEntries.map(([cat, val]) => {
+        const pct = Math.max(8, Math.round((val / maxRev) * 100));
+        return `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:4px;">
+            <strong>${escapeHtml(cat)}</strong>
+            <strong style="color:#15803d;">&#8377;${val.toFixed(0)}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill seller-bar-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    // Pipeline counts
+    const sc = analytics.status_counts || {};
+    const statuses = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"];
+    document.getElementById("hubPipelineGrid").innerHTML = statuses.map((s) => `
+      <a href="/seller/orders?status=${encodeURIComponent(s)}" class="pipeline-stat-box">
+        <span>${s}</span>
+        <strong>${sc[s] || 0}</strong>
+      </a>
+    `).join("");
+
+    // Low stock
+    const lowList = analytics.low_stock_flowers || [];
+    const lowBox = document.getElementById("hubLowStockList");
+    if (!lowList.length) {
+      lowBox.innerHTML = '<div style="padding:14px;border-radius:12px;background:#f0fdf4;color:#166534;font-size:0.9rem;">All your flower listings are well stocked (15+ units)!</div>';
+    } else {
+      lowBox.innerHTML = lowList.map((f) => `
+        <div class="seller-mini-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${escapeHtml(f.image_url)}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" />
+            <div>
+              <strong>${escapeHtml(f.name)}</strong>
+              <div style="font-size:0.78rem;color:#b42318;">Only ${f.stock_qty} ${escapeHtml(f.unit)} left</div>
+            </div>
+          </div>
+          <button class="btn btn-outline-seller btn-sm" type="button" onclick="quickRestock('${f._id}', 25)">+25 ${escapeHtml(f.unit)}</button>
+        </div>
+      `).join("");
+    }
+
+    // Recent orders
+    const orders = (ordData.orders || []).slice(0, 5);
+    const ordBox = document.getElementById("hubRecentOrders");
+    if (!orders.length) {
+      ordBox.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No incoming orders yet.</p>';
+    } else {
+      ordBox.innerHTML = orders.map((o) => `
+        <div class="seller-mini-row">
+          <div>
+            <strong>${escapeHtml(o.order_number)}</strong> • ${escapeHtml(o.buyer_name)}
+            <div style="font-size:0.78rem;color:var(--muted);">${o.items.length} item(s) • &#8377;${o.farmer_earnings || o.total} • <span class="badge badge-seller">${escapeHtml(o.status)}</span></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${o.status === "Pending" ? `<button class="btn btn-seller btn-sm" type="button" onclick="quickOrderStatus('${o._id}','Confirmed')">Accept</button>` : `<a class="btn btn-outline-seller btn-sm" href="/seller/orders">Manage</a>`}
+          </div>
+        </div>
+      `).join("");
+    }
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function quickRestock(flowerId, delta) {
+  try {
+    await apiFetch(`/api/flowers/${flowerId}/quick-update`, { method: "PATCH", body: { stock_delta: delta } });
+    showToast(`Added +${delta} stock!`);
+    loadSellerHub();
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function quickOrderStatus(orderId, status) {
+  try {
+    const res = await apiFetch(`/api/orders/${orderId}/status`, { method: "PUT", body: { status } });
+    showToast(res.message);
+    loadSellerHub();
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.addEventListener("DOMContentLoaded", loadSellerHub);
+</script>
+{% endblock %}

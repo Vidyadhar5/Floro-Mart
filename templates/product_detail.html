@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ flower.name }} – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:16px;font-size:0.88rem;color:var(--muted);">
+      <a href="{{ url_for('pages.shop') }}">Shop</a> / <a href="{{ url_for('pages.shop', category=flower.category) }}">{{ flower.category }}</a> / <strong>{{ flower.name }}</strong>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <img src="{{ flower.image_url }}" alt="{{ flower.name }}" style="width:100%;height:390px;object-fit:cover;" />
+        <div class="card-body" style="background:var(--green-50);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>Freshness Indicator ({{ flower.freshness.freshness_pct }}%)</strong>
+            <span class="badge badge-green">{{ flower.freshness.age_text }}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:{{ flower.freshness.freshness_pct }}%;"></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:8px;">
+            Harvest Date: <strong>{{ flower.freshness.harvest_display }}</strong> • Quality: <strong>{{ flower.freshness_grade }}</strong> • Shelf Life: <strong>{{ flower.shelf_life_days }} days</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:24px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-pink">{{ flower.category }}</span>
+            {% if flower.color %}<span class="badge badge-color">Color: {{ flower.color }}</span>{% endif %}
+            <span class="badge badge-green">{{ flower.seasonal_availability }}</span>
+            {% if flower.seller_verified %}<span class="badge badge-green">Verified Farmer</span>{% endif %}
+          </div>
+
+          <h1 style="font-size:1.85rem;margin-bottom:4px;">{{ flower.name }}</h1>
+          <div style="color:var(--muted);font-size:0.92rem;margin-bottom:14px;">
+            Variety: <strong>{{ flower.variety }}</strong> • Sold directly by <a href="{{ url_for('pages.farm_storefront', seller_id=flower.seller_id) }}" style="color:var(--green-700);font-weight:700;text-decoration:underline;">{{ flower.farm_name }}</a> ({{ flower.city }}, ~{{ flower.distance_km }} km away)
+          </div>
+
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:14px;">
+            <span style="font-size:2rem;font-weight:800;color:var(--green-700);">&#8377;{{ flower.price }}</span>
+            <span style="color:var(--muted);">per {{ flower.unit }}</span>
+            <span class="price-strike">&#8377;{{ flower.market_reference_price }}</span>
+            <span class="badge badge-green">Save &#8377;{{ flower.middleman_savings }} (Direct Farm Price)</span>
+          </div>
+
+          <p style="margin-bottom:16px;color:var(--text);">{{ flower.description }}</p>
+
+          {% if flower.bulk_available %}
+          <div style="padding:12px 14px;border-radius:12px;background:var(--pink-50);border:1px solid var(--pink-200);margin-bottom:16px;font-size:0.88rem;">
+            <strong>&#127881; Bulk Order Discount (Weddings, Temples &amp; Events):</strong><br/>
+            Order <strong>{{ flower.min_bulk_qty|int }}+ {{ flower.unit }}</strong> to automatically get <strong>{{ flower.bulk_discount_pct|int }}% OFF</strong> (&#8377;{{ (flower.price * (1 - flower.bulk_discount_pct/100))|round(1) }}/{{ flower.unit }}).
+          </div>
+          {% endif %}
+
+          <div class="grid-2" style="align-items:end;margin-bottom:14px;">
+            <div class="form-group" style="margin:0;">
+              <label>Quantity ({{ flower.unit }}) — Stock: {{ flower.stock_qty }}</label>
+              <input type="number" id="detailQty" value="1" min="0.5" max="{{ flower.stock_qty }}" step="0.5" oninput="updateDetailEstimate()" />
+            </div>
+            <div>
+              <div id="detailEstimate" style="font-size:0.9rem;font-weight:700;color:var(--green-700);margin-bottom:6px;">
+                Estimated: &#8377;{{ flower.price }}
+              </div>
+              <button class="btn btn-primary" style="width:100%;" type="button" onclick="addDetailToCart()">Add to Cart</button>
+            </div>
+          </div>
+
+          {% if flower.bulk_available %}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-pink btn-sm" type="button" onclick="setBulkQty()">
+              Select Minimum Bulk Qty ({{ flower.min_bulk_qty|int }} {{ flower.unit }})
+            </button>
+            <button class="btn btn-outline btn-sm" type="button" data-wish-id="{{ flower._id }}" onclick="toggleWishlist('{{ flower._id }}', this)">
+              &#9829; {% if flower._id in wishlist_ids %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+            </button>
+          </div>
+          {% else %}
+          <button class="btn btn-outline btn-sm" type="button" data-wish-id="{{ flower._id }}" onclick="toggleWishlist('{{ flower._id }}', this)">
+            &#9829; {% if flower._id in wishlist_ids %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div class="section-head">
+        <div>
+          <h2>Compare Prices for {{ flower.category }} from Different Sellers</h2>
+          <p>Choose the best farm by color, price, freshness score, rating, and distance</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Seller / Farm</th>
+              <th>Flower</th>
+              <th>Color</th>
+              <th>Location</th>
+              <th>Freshness</th>
+              <th>Price</th>
+              <th>Bulk Offer</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in comparisons %}
+            <tr style="{% if c._id == flower._id %}background:var(--green-50);{% endif %}">
+              <td>
+                <strong>{{ c.farm_name }}</strong><br/>
+                <span style="font-size:0.78rem;color:var(--muted);">{{ c.seller_name }}</span>
+              </td>
+              <td><a href="{{ url_for('pages.product_detail', flower_id=c._id) }}" style="font-weight:600;color:var(--green-700);">{{ c.name }}</a></td>
+              <td><span class="badge badge-color">{{ c.color }}</span></td>
+              <td>{{ c.city }} (~{{ c.distance_km }} km)</td>
+              <td><span class="badge badge-green">{{ c.freshness.freshness_pct }}% • {{ c.freshness.age_text }}</span></td>
+              <td><strong>&#8377;{{ c.price }}</strong> / {{ c.unit }}</td>
+              <td>{% if c.bulk_available %}-{{ c.bulk_discount_pct|int }}% on {{ c.min_bulk_qty|int }}+{% else %}-{% endif %}</td>
+              <td><button class="btn btn-primary btn-sm" type="button" onclick="addToCart('{{ c._id }}', 1)">Add</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;" class="grid-2">
+      <div class="card">
+        <div class="card-body">
+          <h3 style="margin-bottom:12px;">Customer Ratings &amp; Reviews ({{ reviews|length }})</h3>
+          {% if reviews %}
+            {% for r in reviews %}
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;">
+                <strong>{{ r.buyer_name }}</strong>
+                <span style="color:var(--amber-700);font-weight:700;">&#11088; {{ r.rating }}/5</span>
+              </div>
+              <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">{{ r.comment }}</p>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);font-size:0.9rem;">No reviews yet. Be the first buyer to review this farm!</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h3 style="margin-bottom:10px;">Write a Review</h3>
+          {% if current_user %}
+          <form id="reviewForm">
+            <div class="form-group">
+              <label>Rating</label>
+              <select id="revRating">
+                <option value="5">5 - Excellent Freshness &amp; Quality</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Average</option>
+                <option value="1">1 - Needs Improvement</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Your Feedback</label><textarea id="revComment" rows="3" required placeholder="Share freshness, packaging, and delivery experience..."></textarea></div>
+            <button class="btn btn-pink" type="submit">Submit Review</button>
+          </form>
+          {% else %}
+          <p style="color:var(--muted);margin-bottom:12px;">Sign in to rate and review this seller.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('pages.auth_page') }}">Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const UNIT_PRICE = {{ flower.price }};
+const BULK_OK = {{ 'true' if flower.bulk_available else 'false' }};
+const MIN_BULK = {{ flower.min_bulk_qty }};
+const BULK_DISC = {{ flower.bulk_discount_pct }};
+const FLOWER_ID = "{{ flower._id }}";
+
+function updateDetailEstimate() {
+  const qty = Math.max(0.5, Number(document.getElementById("detailQty").value) || 1);
+  const isBulk = BULK_OK && qty >= MIN_BULK;
+  const gross = UNIT_PRICE * qty;
+  const net = isBulk ? gross * (1 - BULK_DISC / 100) : gross;
+  document.getElementById("detailEstimate").innerHTML =
+    `Estimated: &#8377;${net.toFixed(2)}` + (isBulk ? ` <span class="badge badge-pink">Bulk -${BULK_DISC}% applied!</span>` : "");
+}
+function setBulkQty() {
+  document.getElementById("detailQty").value = MIN_BULK;
+  updateDetailEstimate();
+}
+function addDetailToCart() {
+  addToCart(FLOWER_ID, Number(document.getElementById("detailQty").value) || 1);
+}
+document.getElementById("reviewForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiFetch("/api/reviews", { method: "POST", body: { flower_id: FLOWER_ID, rating: Number(document.getElementById("revRating").value), comment: document.getElementById("revComment").value } });
+    showToast(res.message);
+    setTimeout(() => window.location.reload(), 700);
+  } catch (err) { showToast(err.message, true); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-pill">&#127793; Direct Farm-to-Customer • Zero Middlemen</div>
+      <h1>Fresh Morning Flowers Direct from <span>Local Farmers</span></h1>
+      <p class="hero-sub">
+        Browse {{ total_categories_count }} authentic flower categories in exact natural shades, compare prices across verified farms, order in bulk for weddings or temples, and track live mandi prices &amp; AI demand forecasts.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="{{ url_for('pages.shop') }}">Explore Flower Shop</a>
+        <a class="btn btn-pink" href="{{ url_for('pages.compare_page') }}">Compare Seller Prices</a>
+        <a class="btn btn-outline" href="{{ url_for('pages.demand_prediction_page') }}">AI Demand Predictor</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-chip">
+          <strong><span data-count-to="95" data-count-suffix="%+ Direct">95%+ Direct</span></strong>
+          <span>Goes directly to farmers</span>
+        </div>
+        <div class="metric-chip">
+          <strong><span data-count-to="{{ total_flowers_count or 40 }}" data-count-suffix="+ Varieties">{{ total_flowers_count or 40 }}+ Varieties</span></strong>
+          <span>Matched by name &amp; color</span>
+        </div>
+        <div class="metric-chip">
+          <strong><span data-count-to="20" data-count-suffix="% Bulk Off">20% Bulk Off</span></strong>
+          <span>Weddings, events &amp; temples</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-card" id="heroRoseStage">
+      <img class="hero-rose-orbit orbit-1" src="/static/images/flowers/cutouts/rose-red.png" alt="" aria-hidden="true" />
+      <img class="hero-rose-orbit orbit-2" src="/static/images/flowers/cutouts/rose-yellow.png" alt="" aria-hidden="true" />
+      <img class="hero-rose-orbit orbit-3" src="/static/images/flowers/cutouts/rose-orange.png" alt="" aria-hidden="true" />
+      <img class="hero-rose-orbit orbit-4" src="/static/images/flowers/cutouts/rose-purple.png" alt="" aria-hidden="true" />
+      <div class="rose-showcase-frame">
+        <div class="rose-slide active">
+          <img src="/static/images/flowers/red-rose.png" alt="Red Dutch Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#d92d48;"></span> Red Dutch Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/yellow-rose.png" alt="Yellow Button Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#f6c927;"></span> Yellow Button Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/pink-rose.png" alt="Pink Paneer Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#f06292;"></span> Pink Paneer Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/orange-rose.png" alt="Orange Sunset Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#f57c20;"></span> Orange Sunset Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/white-rose.png" alt="White Bridal Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#ffffff;"></span> White Bridal Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/purple-rose.png" alt="Purple Lavender Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#8e44ad;"></span> Purple Lavender Rose</span>
+        </div>
+        <div class="rose-slide">
+          <img src="/static/images/flowers/peach-rose.png" alt="Peach Juliet Garden Rose" />
+          <span class="rose-caption"><span class="color-dot" style="background:#f7a379;"></span> Peach Juliet Rose</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--green-700);">5:00 AM Dawn Harvest • Real Color Roses</strong>
+          <div style="font-size:0.84rem;color:var(--muted);">Red • Yellow • Pink • Orange • White • Purple • Peach</div>
+        </div>
+        <div class="rose-dots">
+          <button type="button" class="rose-dot-btn active" style="background:#d92d48;" title="Red Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#f6c927;" title="Yellow Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#f06292;" title="Pink Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#f57c20;" title="Orange Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#f3f4f6;border:1px solid #cbd5e1;" title="White Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#8e44ad;" title="Purple Rose"></button>
+          <button type="button" class="rose-dot-btn" style="background:#f7a379;" title="Peach Rose"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="harvest-marquee" aria-label="Live morning farm highlights">
+  <div class="harvest-marquee-track">
+    <span>&#127801; 5:00 AM Dawn Harvest Dispatch Active</span>
+    <span>• Red, Yellow, Pink, Orange, White, Purple &amp; Peach Roses Fresh Now</span>
+    <span>• New: Exotic Purple &amp; White Phalaenopsis Orchids</span>
+    <span>• Chilled Dutch Crimson &amp; Golden Tulips in Stock</span>
+    <span>• Fragrant Rajnigandha (Tuberose) Spikes for Wedding Garlands</span>
+    <span>• Direct-Farm Temple Hibiscus (Dasavala) &amp; Pastel Carnations</span>
+    <span>&#127801; 5:00 AM Dawn Harvest Dispatch Active</span>
+    <span>• Red, Yellow, Pink, Orange, White, Purple &amp; Peach Roses Fresh Now</span>
+    <span>• New: Exotic Purple &amp; White Phalaenopsis Orchids</span>
+    <span>• Chilled Dutch Crimson &amp; Golden Tulips in Stock</span>
+  </div>
+</div>
+
+<section class="section" style="padding:20px 0 0;">
+  <div class="container">
+    <div class="buyer-strip">
+      <div class="buyer-strip-item"><span>Your Delivery Hub</span><strong>&#128205; {{ current_user.city or 'Bengaluru' }}</strong></div>
+      <a href="{{ url_for('pages.wishlist_page') }}" class="buyer-strip-item"><span>Saved Wishlist</span><strong>&#9829; {{ wishlist_count }} Blooms</strong></a>
+      <a href="{{ url_for('pages.orders_page') }}" class="buyer-strip-item"><span>Active Deliveries</span><strong>&#128666; {{ buyer_stats.active_orders if buyer_stats else 0 }} Orders</strong></a>
+      <div class="buyer-strip-item"><span>Your Direct Farm Savings</span><strong style="color:var(--green-700);">&#8377;{{ buyer_stats.total_savings if buyer_stats else 0 }} Saved</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Shop by Flower Category</h2>
+        <p>All {{ total_categories_count or 15 }} regional, temple &amp; boutique flower categories harvested fresh daily</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('pages.categories_page') }}">View All {{ total_categories_count or 15 }} Categories</a>
+    </div>
+    <div class="grid-5">
+      {% for cat in nav_categories %}
+      <a class="card cat-card" href="{{ url_for('pages.shop', category=cat.name) }}">
+        <img src="{{ cat.image_url }}" alt="{{ cat.name }}" />
+        <strong style="font-size:0.92rem;display:block;">{{ cat.name }}</strong>
+        <span style="font-size:0.76rem;color:var(--muted);">{{ cat.local_name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured Farm-Fresh Flowers</h2>
+        <p>Every flower shown with its exact variety, color, harvest freshness, and direct farmer savings</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('pages.shop') }}">Browse All {{ total_flowers_count or 40 }} Listings</a>
+    </div>
+    <div class="vibe-bar" role="tablist" aria-label="Filter featured flowers by occasion vibe">
+      <button type="button" class="vibe-pill active" data-categories="all">All Fresh Blooms</button>
+      <button type="button" class="vibe-pill" data-categories="Rose">Romantic Roses</button>
+      <button type="button" class="vibe-pill" data-categories="Orchid,Tulip,Carnation,Lily">Luxury &amp; Boutique</button>
+      <button type="button" class="vibe-pill" data-categories="Jasmine,Marigold,Lotus,Hibiscus,Chrysanthemum">Temple &amp; Pooja</button>
+      <button type="button" class="vibe-pill" data-categories="Tuberose,Marigold,Rose,Orchid">Wedding &amp; Garlands</button>
+    </div>
+    <div class="grid-4" id="featuredFlowersGrid">
+      {% for f in featured_flowers %}
+      <div class="card product-card-3d" data-category="{{ f.category }}">
+        <div class="product-img-wrap">
+          <a href="{{ url_for('pages.product_detail', flower_id=f._id) }}" style="display:block;height:100%;">
+            <img src="{{ f.image_url }}" alt="{{ f.name }}" />
+          </a>
+          <span class="badge badge-green fresh-float">{{ f.freshness.freshness_pct }}% Fresh</span>
+          <button class="wish-heart-btn {% if f._id in wishlist_ids %}active{% endif %}" type="button" data-wish-id="{{ f._id }}" onclick="toggleWishlist('{{ f._id }}', this)" title="Save to Wishlist">&#9829;</button>
+          {% if f.bulk_available %}
+          <span class="badge badge-pink bulk-float" style="top:auto;bottom:10px;right:10px;">Bulk -{{ f.bulk_discount_pct|int }}%</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.76rem;color:var(--pink-600);font-weight:700;">{{ f.category }}</span>
+            <span class="badge badge-color">{{ f.color }}</span>
+          </div>
+          <a href="{{ url_for('pages.product_detail', flower_id=f._id) }}" style="font-weight:700;font-size:1.02rem;display:block;margin:3px 0;">{{ f.name }}</a>
+          <div style="font-size:0.8rem;color:var(--muted);">
+            <a href="{{ url_for('pages.farm_storefront', seller_id=f.seller_id) }}" style="color:var(--green-700);font-weight:600;">{{ f.farm_name }}</a> {% if f.seller_verified %}<span class="badge badge-green">Verified</span>{% endif %}
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">
+            {{ f.city }} (~{{ f.distance_km }} km) • {{ f.freshness.age_text }}
+          </div>
+          <div class="price-row">
+            <div>
+              <span class="price-main">&#8377;{{ f.price|int }}</span>
+              <span style="font-size:0.82rem;color:var(--muted);">/ {{ f.unit }}</span>
+            </div>
+            <span class="price-strike">&#8377;{{ f.market_reference_price|int }}</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" style="flex:1;" type="button" onclick="addToCart('{{ f._id }}', 1, this)">Add to Cart</button>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('pages.product_detail', flower_id=f._id) }}">Compare</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if rose_variants %}
+<section class="section">
+  <div class="container">
+    <div class="card bouquet-studio" id="roseBouquetStudio">
+      <div class="card-body">
+        <div class="section-head" style="margin-bottom:18px;">
+          <div>
+            <h2>Custom Multi-Color Rose Bouquet Studio</h2>
+            <p>Mix your favorite real Rose colors directly from the farm and add the whole custom arrangement in one click</p>
+          </div>
+          <span class="badge badge-pink">Live Visual Composer</span>
+        </div>
+        <div class="bouquet-grid">
+          <div class="bouquet-stage">
+            <div id="bouquetBloomPreview" class="bouquet-bloom-preview"></div>
+            <div class="bouquet-stage-footer">
+              <div>
+                <div style="font-size:0.8rem;color:var(--muted);">Selected Arrangement</div>
+                <strong style="font-size:1.05rem;color:var(--green-700);"><span id="bouquetTotalBundles">0</span> Rose Bundles • &#8377;<span id="bouquetTotalPrice">0</span></strong>
+              </div>
+              <button type="button" id="addCustomBouquetBtn" class="btn btn-primary">Add Custom Mix to Cart</button>
+            </div>
+          </div>
+          <div class="bouquet-controls">
+            {% for r in rose_variants %}
+            {% set cslug = (r.color or 'red')|lower %}
+            <div class="stem-counter-row" data-rose-id="{{ r._id }}" data-rose-price="{{ r.price }}" data-rose-name="{{ r.name }}" data-rose-cutout="/static/images/flowers/cutouts/rose-{{ cslug }}.png">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="/static/images/flowers/cutouts/rose-{{ cslug }}.png" alt="{{ r.name }}" style="width:42px;height:42px;object-fit:contain;" />
+                <div>
+                  <strong style="font-size:0.92rem;display:block;">{{ r.name }}</strong>
+                  <span style="font-size:0.78rem;color:var(--muted);">&#8377;{{ r.price|int }} / {{ r.unit }} • {{ r.farm_name }}</span>
+                </div>
+              </div>
+              <div class="qty-box" style="margin:0;">
+                <button type="button" class="qty-btn" data-stem-delta="-1" aria-label="Decrease {{ r.name }}">−</button>
+                <span class="stem-qty-val" style="min-width:22px;text-align:center;font-weight:700;">0</span>
+                <button type="button" class="qty-btn" data-stem-delta="1" aria-label="Increase {{ r.name }}">+</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.25rem;">Today's Live Mandi Market Rates</h2>
+            <p style="font-size:0.85rem;">Transparent regional market benchmarks</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('pages.market_prices_page') }}">All Rates</a>
+        </div>
+        <div class="table-wrap" style="box-shadow:none;">
+          <table>
+            <thead>
+              <tr><th>Flower</th><th>Mandi</th><th>Modal Rate</th><th>Trend</th></tr>
+            </thead>
+            <tbody>
+              {% for r in market_rates %}
+              <tr>
+                <td><strong>{{ r.category }}</strong></td>
+                <td>{{ r.market_name }}</td>
+                <td>&#8377;{{ r.modal_price|int }}/{{ r.unit }}</td>
+                <td>
+                  {% if r.change_pct >= 0 %}
+                    <span class="badge badge-green">+{{ r.change_pct }}%</span>
+                  {% else %}
+                    <span class="badge badge-pink">{{ r.change_pct }}%</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.25rem;">AI Demand Prediction (Wedding Season)</h2>
+            <p style="font-size:0.85rem;">Scikit-Learn model forecasting upcoming flower surges</p>
+          </div>
+          <a class="btn btn-pink btn-sm" href="{{ url_for('pages.demand_prediction_page') }}">Open Predictor</a>
+        </div>
+        {% for d in demand_preview %}
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:4px;">
+            <strong>{{ d.category }}</strong>
+            <span class="badge {% if d.surge_pct >= 20 %}badge-pink{% else %}badge-green{% endif %}">
+              {{ "%+.1f"|format(d.surge_pct) }}% ({{ d.demand_level }})
+            </span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: {{ [100, (d.surge_pct + 40)]|min|int }}%;"></div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">{{ d.stock_tip }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Nearby Verified Flower Farms</h2>
+        <p>Buy directly from growers around your city for peak morning freshness</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('pages.shop', sort='nearest') }}">Find Nearest Flowers</a>
+    </div>
+    <div class="grid-4">
+      {% for s in nearby_sellers %}
+      <div class="card">
+        <div class="card-body">
+          <span class="badge badge-green">Verified Farm</span>
+          <h3 style="margin:8px 0 4px;font-size:1.05rem;">{{ s.farm_name or s.name }}</h3>
+          <div style="font-size:0.84rem;color:var(--muted);">Grower: {{ s.name }}</div>
+          <div style="font-size:0.84rem;color:var(--muted);margin:4px 0;">
+            &#128205; {{ s.city }} (~{{ s.distance_km }} km away)
+          </div>
+          <div style="font-size:0.86rem;font-weight:600;color:var(--amber-700);margin-bottom:10px;">
+            &#11088; {{ s.rating or 4.8 }} Seller Rating
+          </div>
+          <a class="btn btn-outline btn-sm" style="width:100%;" href="{{ url_for('pages.farm_storefront', seller_id=s._id) }}">Visit Farm Storefront &rarr;</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

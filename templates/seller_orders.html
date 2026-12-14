@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Incoming Orders – Seller Hub{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Incoming Customer Orders &amp; Fulfillment</h2>
+        <p>Accept new orders, add packing/dispatch notes, update delivery milestones, and print packing slips</p>
+      </div>
+      <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_dashboard') }}">&larr; Seller Hub</a>
+    </div>
+
+    <div class="tabs" id="sellerOrderTabs">
+      <button class="tab-btn active" data-status="all" type="button" onclick="filterSellerOrders('all', this)">All (<span id="cntAll">0</span>)</button>
+      <button class="tab-btn" data-status="Pending" type="button" onclick="filterSellerOrders('Pending', this)">Pending (<span id="cntPending">0</span>)</button>
+      <button class="tab-btn" data-status="Confirmed" type="button" onclick="filterSellerOrders('Confirmed', this)">Confirmed (<span id="cntConfirmed">0</span>)</button>
+      <button class="tab-btn" data-status="Packed" type="button" onclick="filterSellerOrders('Packed', this)">Packed (<span id="cntPacked">0</span>)</button>
+      <button class="tab-btn" data-status="Shipped" type="button" onclick="filterSellerOrders('Shipped', this)">Shipped (<span id="cntShipped">0</span>)</button>
+      <button class="tab-btn" data-status="Delivered" type="button" onclick="filterSellerOrders('Delivered', this)">Delivered (<span id="cntDelivered">0</span>)</button>
+      <button class="tab-btn" data-status="Cancelled" type="button" onclick="filterSellerOrders('Cancelled', this)">Cancelled (<span id="cntCancelled">0</span>)</button>
+    </div>
+
+    <div id="sellerOrdersList">Loading incoming orders...</div>
+  </div>
+</section>
+
+<!-- Packing Slip Modal -->
+<div class="modal-backdrop" id="packingSlipModal">
+  <div class="modal-box" style="width:min(540px,100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Farm Packing Slip</h3>
+      <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('packingSlipModal').classList.remove('open')">Close</button>
+    </div>
+    <div id="packingSlipBody"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-seller btn-sm" type="button" onclick="window.print()">Print Slip</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allSellerOrders = [];
+let activeOrderFilter = new URLSearchParams(window.location.search).get("status") || "all";
+const PIPELINE = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered"];
+
+function filterSellerOrders(status, btn) {
+  activeOrderFilter = status;
+  document.querySelectorAll("#sellerOrderTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderSellerOrders();
+}
+
+async function loadSellerOrders() {
+  try {
+    const data = await apiFetch("/api/orders?scope=seller");
+    allSellerOrders = data.orders || [];
+    const counts = { all: allSellerOrders.length, Pending: 0, Confirmed: 0, Packed: 0, Shipped: 0, Delivered: 0, Cancelled: 0 };
+    allSellerOrders.forEach((o) => { if (counts[o.status] !== undefined) counts[o.status]++; });
+    document.getElementById("cntAll").textContent = counts.all;
+    document.getElementById("cntPending").textContent = counts.Pending;
+    document.getElementById("cntConfirmed").textContent = counts.Confirmed;
+    document.getElementById("cntPacked").textContent = counts.Packed;
+    document.getElementById("cntShipped").textContent = counts.Shipped;
+    document.getElementById("cntDelivered").textContent = counts.Delivered;
+    document.getElementById("cntCancelled").textContent = counts.Cancelled;
+
+    const activeBtn = document.querySelector(`#sellerOrderTabs [data-status="${activeOrderFilter}"]`);
+    if (activeBtn) {
+      document.querySelectorAll("#sellerOrderTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+      activeBtn.classList.add("active");
+    }
+    renderSellerOrders();
+  } catch (err) { showToast(err.message, true); }
+}
+
+function renderSellerOrders() {
+  const box = document.getElementById("sellerOrdersList");
+  const filtered = activeOrderFilter === "all"
+    ? allSellerOrders
+    : allSellerOrders.filter((o) => o.status === activeOrderFilter);
+
+  if (!filtered.length) {
+    box.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:30px;">No orders in "${escapeHtml(activeOrderFilter)}" status.</div></div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map((o) => {
+    const curIdx = PIPELINE.indexOf(o.status);
+    const stepsHtml = o.status === "Cancelled"
+      ? '<span class="step-pill cancelled">Cancelled</span>'
+      : PIPELINE.map((st, idx) => `<span class="step-pill ${idx < curIdx ? "done" : idx === curIdx ? "current" : ""}">${st}</span>`).join("");
+
+    return `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:1.08rem;">${escapeHtml(o.order_number)}</strong>
+            <span class="badge ${o.payment_status === "paid" ? "badge-seller" : "badge-amber"}">${o.payment_method === "razorpay_test" ? "Prepaid (Razorpay)" : "Cash on Delivery"} • ${escapeHtml(o.payment_status)}</span>
+            <span class="badge badge-color">${escapeHtml(o.order_type || "household")}</span>
+            <div style="font-size:0.85rem;margin-top:4px;">Buyer: <strong>${escapeHtml(o.buyer_name)}</strong> • &#128222; ${escapeHtml(o.phone)}</div>
+            <div style="font-size:0.83rem;color:var(--muted);">&#128205; ${escapeHtml(o.delivery_address)}</div>
+            ${o.notes ? `<div style="font-size:0.82rem;color:#9a5b00;margin-top:3px;">Buyer Note: "${escapeHtml(o.notes)}"</div>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.8rem;color:var(--muted);">Order Total: &#8377;${o.total}</div>
+            <div style="font-size:1.25rem;font-weight:800;color:#15803d;">Your Payout: &#8377;${o.farmer_earnings || o.total}</div>
+            <button class="btn btn-outline btn-sm" style="margin-top:6px;" type="button" onclick="openPackingSlip('${o._id}')">Packing Slip</button>
+          </div>
+        </div>
+
+        <div class="stepper">${stepsHtml}</div>
+
+        <div style="display:grid;gap:6px;margin:12px 0;">
+          ${o.items.map((it) => `
+            <div style="display:flex;justify-content:space-between;background:#f7fbf8;padding:8px 12px;border-radius:10px;border:1px solid #d9ece0;">
+              <div><strong>${escapeHtml(it.name)}</strong> × ${it.quantity} ${escapeHtml(it.unit)} ${it.is_bulk ? '<span class="badge badge-pink">Bulk</span>' : ""}</div>
+              <strong>&#8377;${it.line_total}</strong>
+            </div>
+          `).join("")}
+        </div>
+
+        ${o.status !== "Delivered" && o.status !== "Cancelled" ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <input type="text" id="note_${o._id}" placeholder="Optional dispatch / harvest note..." style="flex:1;min-width:200px;" />
+          ${o.status === "Pending" ? `<button class="btn btn-seller btn-sm" type="button" onclick="advanceOrder('${o._id}','Confirmed')">Accept Order</button><button class="btn btn-danger btn-sm" type="button" onclick="advanceOrder('${o._id}','Cancelled')">Reject Order</button>` : ""}
+          ${o.status === "Confirmed" ? `<button class="btn btn-seller btn-sm" type="button" onclick="advanceOrder('${o._id}','Packed')">Mark Packed</button>` : ""}
+          ${o.status === "Packed" ? `<button class="btn btn-seller btn-sm" type="button" onclick="advanceOrder('${o._id}','Shipped')">Mark Shipped</button>` : ""}
+          ${o.status === "Shipped" ? `<button class="btn btn-seller btn-sm" type="button" onclick="advanceOrder('${o._id}','Delivered')">Mark Delivered</button>` : ""}
+        </div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function advanceOrder(orderId, status) {
+  const noteEl = document.getElementById(`note_${orderId}`);
+  const note = noteEl ? noteEl.value : "";
+  try {
+    const res = await apiFetch(`/api/orders/${orderId}/status`, { method: "PUT", body: { status, note } });
+    showToast(res.message);
+    loadSellerOrders();
+  } catch (err) { showToast(err.message, true); }
+}
+
+function openPackingSlip(orderId) {
+  const o = allSellerOrders.find((x) => x._id === orderId);
+  if (!o) return;
+  document.getElementById("packingSlipBody").innerHTML = `
+    <div style="font-size:0.9rem;line-height:1.6;">
+      <div><strong>Order #:</strong> ${escapeHtml(o.order_number)}</div>
+      <div><strong>Farm:</strong> ${escapeHtml(o.farm_name)} (${escapeHtml(o.seller_name)})</div>
+      <div><strong>Customer:</strong> ${escapeHtml(o.buyer_name)} • ${escapeHtml(o.phone)}</div>
+      <div><strong>Deliver To:</strong> ${escapeHtml(o.delivery_address)}</div>
+      <div><strong>Payment:</strong> ${o.payment_method === "razorpay_test" ? "Paid Online" : "Collect Cash on Delivery: ₹" + o.total}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+      <strong>Items to Pack:</strong>
+      <ul style="padding-left:18px;margin-top:6px;">
+        ${o.items.map((i) => `<li>${escapeHtml(i.name)} — <strong>${i.quantity} ${escapeHtml(i.unit)}</strong> (&#8377;${i.line_total})</li>`).join("")}
+      </ul>
+    </div>`;
+  document.getElementById("packingSlipModal").classList.add("open");
+}
+
+document.addEventListener("DOMContentLoaded", loadSellerOrders);
+</script>
+{% endblock %}

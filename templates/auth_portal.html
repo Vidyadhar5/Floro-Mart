@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Welcome to Flower Market – Choose Your Portal{% endblock %}
+{% block content %}
+<div class="portal-gateway">
+  <div class="portal-bg-photo" aria-hidden="true"></div>
+  <div class="portal-bg-overlay" aria-hidden="true"></div>
+  <canvas id="login3dCanvas" class="login-3d-canvas" data-theme="portal" aria-hidden="true"></canvas>
+
+  <div class="container portal-inner">
+    <div class="portal-top">
+      <div class="portal-brand">
+        <span class="brand-badge" style="background:rgba(255,255,255,0.95);">&#127800;</span>
+        <div>
+          <strong>Flower Market</strong>
+          <span>Direct Farm-to-Customer Marketplace</span>
+        </div>
+      </div>
+      <div class="portal-pill">&#127793; 5:00 AM Dawn Harvest • 15 Flower Categories • Direct From Farms</div>
+    </div>
+
+    <div class="portal-hero-split">
+      <div class="portal-headline-left">
+        <div class="portal-kicker">&#127800; Farm-to-Door Flower Ecosystem</div>
+        <h1>Fresh Morning Blooms.<br/>Direct From Farm to You.</h1>
+        <p>Whether you’re styling a celebration or harvesting at dawn — step into a dedicated experience crafted just for your role.</p>
+      </div>
+
+      <!-- True CSS 3D Rotating Flower Ring -->
+      <div class="ring3d-viewport" aria-hidden="true">
+        <div class="ring3d-carousel">
+          <div class="ring3d-item" style="--i:0;"><img src="/static/images/flowers/cutouts/rose-red.png" alt="Red Rose" /><span>Red Rose</span></div>
+          <div class="ring3d-item" style="--i:1;"><img src="/static/images/flowers/cutouts/rose-yellow.png" alt="Yellow Rose" /><span>Yellow Rose</span></div>
+          <div class="ring3d-item" style="--i:2;"><img src="/static/images/flowers/cutouts/rose-pink.png" alt="Pink Rose" /><span>Pink Rose</span></div>
+          <div class="ring3d-item" style="--i:3;"><img src="/static/images/flowers/cutouts/sunflower-yellow.png" alt="Sunflower" /><span>Sunflower</span></div>
+          <div class="ring3d-item" style="--i:4;"><img src="/static/images/flowers/cutouts/rose-orange.png" alt="Orange Rose" /><span>Orange Rose</span></div>
+          <div class="ring3d-item" style="--i:5;"><img src="/static/images/flowers/cutouts/rose-purple.png" alt="Purple Rose" /><span>Purple Rose</span></div>
+          <div class="ring3d-item" style="--i:6;"><img src="/static/images/flowers/cutouts/rose-peach.png" alt="Peach Rose" /><span>Peach Rose</span></div>
+        </div>
+        <div class="ring3d-glow"></div>
+      </div>
+    </div>
+
+    <div class="portal-cards">
+      <!-- BUYER 3D GLASS PORTAL CARD -->
+      <div class="portal-glass-card portal-glass-buyer portal-card-3d">
+        <div class="portal-3d-cluster" aria-hidden="true">
+          <div class="cluster-orb buyer-orb"></div>
+          <img class="cluster-main" src="/static/images/flowers/cutouts/rose-red.png" alt="" />
+          <img class="cluster-sat sat-a" src="/static/images/flowers/cutouts/rose-pink.png" alt="" />
+          <img class="cluster-sat sat-b" src="/static/images/flowers/cutouts/petal-pink.png" alt="" />
+        </div>
+
+        <div class="portal-glass-body">
+          <span class="glass-badge buyer-glass-badge depth-z1">&#128722; For Customers &amp; Planners</span>
+          <h2 class="depth-z2">Shop Fresh Blooms</h2>
+          <p class="glass-sub depth-z1">Hand-picked morning harvests for homes, temples, gifting, and grand celebrations.</p>
+
+          <div class="glass-chips depth-z1">
+            <span>&#127801; Custom Bouquets</span>
+            <span>&#9829; Save Favorites</span>
+            <span>&#128176; Wedding Bulk Deals</span>
+            <span>&#128666; Dawn Delivery</span>
+          </div>
+
+          <div class="portal-card-actions depth-z3">
+            <a class="btn btn-pink portal-cta" href="{{ url_for('pages.buyer_login_page') }}">Buyer Sign In &rarr;</a>
+            <a class="btn glass-sec-btn" href="{{ url_for('pages.buyer_register_page') }}">Create Account</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELLER 3D GLASS PORTAL CARD -->
+      <div class="portal-glass-card portal-glass-seller portal-card-3d">
+        <div class="portal-3d-cluster" aria-hidden="true">
+          <div class="cluster-orb seller-orb"></div>
+          <img class="cluster-main" src="/static/images/flowers/cutouts/sunflower-yellow.png" alt="" />
+          <img class="cluster-sat sat-a" src="/static/images/flowers/cutouts/rose-orange.png" alt="" />
+          <img class="cluster-sat sat-b" src="/static/images/flowers/cutouts/petal-yellow.png" alt="" />
+        </div>
+
+        <div class="portal-glass-body">
+          <span class="glass-badge seller-glass-badge depth-z1">&#127803; For Growers &amp; Nurseries</span>
+          <h2 class="depth-z2">Sell Direct From Farm</h2>
+          <p class="glass-sub depth-z1">Reach buyers directly with zero middlemen and keep 95%+ of every order.</p>
+
+          <div class="glass-chips depth-z1">
+            <span>&#128230; Easy Catalog</span>
+            <span>&#128178; 95% Direct Payout</span>
+            <span>&#128200; Live Mandi Rates</span>
+            <span>&#129302; AI Crop Forecast</span>
+          </div>
+
+          <div class="portal-card-actions depth-z3">
+            <a class="btn btn-seller portal-cta" href="{{ url_for('pages.seller_login_page') }}">Seller Sign In &rarr;</a>
+            <a class="btn glass-sec-btn" href="{{ url_for('pages.seller_register_page') }}">Register Farm</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-footer-bar">
+      <span>Platform Administrator? <a href="{{ url_for('pages.admin_login_page') }}">Sign in to Admin Control Center &rarr;</a></span>
+    </div>
+  </div>
+</div>
+{% endblock %}

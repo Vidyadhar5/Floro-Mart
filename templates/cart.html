@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Cart – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><h2>Your Flower Cart</h2><p>Bulk discounts apply automatically when your quantity meets a farm's bulk threshold</p></div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('pages.shop') }}">Continue Shopping</a>
+    </div>
+    <div class="grid-2" style="grid-template-columns:1.5fr 1fr;align-items:start;">
+      <div id="cartItemsBox"></div>
+      <div class="card">
+        <div class="card-body">
+          <h3 style="margin-bottom:14px;">Order Summary</h3>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Subtotal</span><strong id="sumSubtotal">&#8377;0</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;color:var(--pink-600);"><span>Bulk Event Discount</span><strong id="sumBulk">-&#8377;0</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Farm Cold-Chain Delivery</span><strong id="sumDelivery">&#8377;0</strong></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+          <div style="display:flex;justify-content:space-between;font-size:1.2rem;margin-bottom:10px;"><strong>Total</strong><strong style="color:var(--green-700);" id="sumTotal">&#8377;0</strong></div>
+          <div style="padding:10px;border-radius:10px;background:var(--green-50);font-size:0.84rem;color:var(--green-700);margin-bottom:14px;" id="sumSavings"></div>
+          <a class="btn btn-primary" style="width:100%;" id="checkoutBtn" href="{{ url_for('pages.checkout_page') }}">Proceed to Checkout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadCart() {
+  try {
+    const data = await apiFetch("/api/cart");
+    updateCartBadge(data.item_count);
+    const box = document.getElementById("cartItemsBox");
+    if (!data.items.length) {
+      box.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:32px;"><h3>Your cart is empty</h3><p style="color:var(--muted);margin:8px 0 14px;">Browse fresh roses, jasmine, marigold, and more from local farms.</p><a class="btn btn-primary" href="/shop">Shop Flowers</a></div></div>';
+      document.getElementById("checkoutBtn").style.pointerEvents = "none";
+      document.getElementById("checkoutBtn").style.opacity = "0.5";
+    } else {
+      document.getElementById("checkoutBtn").style.pointerEvents = "auto";
+      document.getElementById("checkoutBtn").style.opacity = "1";
+      box.innerHTML = data.items.map((i) => `
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-body" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <img src="${escapeHtml(i.image_url)}" alt="${escapeHtml(i.name)}" style="width:84px;height:84px;border-radius:12px;object-fit:cover;" />
+            <div style="flex:1;min-width:180px;">
+              <a href="/product/${i.flower_id}" style="font-weight:700;font-size:1.02rem;">${escapeHtml(i.name)}</a>
+              <div style="font-size:0.82rem;color:var(--muted);">${escapeHtml(i.farm_name)} • &#8377;${i.unit_price}/${escapeHtml(i.unit)}</div>
+              ${i.is_bulk ? `<span class="badge badge-pink">Bulk Discount -${i.bulk_discount_pct}% Applied</span>` : (i.bulk_available ? `<span style="font-size:0.78rem;color:var(--pink-600);">Tip: Order ${i.min_bulk_qty}+ ${escapeHtml(i.unit)} for -${i.bulk_discount_pct}% bulk discount</span>` : "")}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-outline btn-sm" type="button" onclick="updateQty('${i.flower_id}', ${Math.max(0, i.quantity - 1)})">-</button>
+              <input type="number" value="${i.quantity}" min="0.5" step="0.5" style="width:70px;text-align:center;" onchange="updateQty('${i.flower_id}', this.value)" />
+              <button class="btn btn-outline btn-sm" type="button" onclick="updateQty('${i.flower_id}', ${i.quantity + 1})">+</button>
+            </div>
+            <div style="text-align:right;min-width:90px;">
+              <strong style="color:var(--green-700);">&#8377;${i.line_total}</strong>
+              <div><button class="btn btn-danger btn-sm" style="margin-top:6px;" type="button" onclick="removeItem('${i.flower_id}')">Remove</button></div>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    document.getElementById("sumSubtotal").innerHTML = `&#8377;${data.subtotal}`;
+    document.getElementById("sumBulk").innerHTML = `-&#8377;${data.bulk_discount}`;
+    document.getElementById("sumDelivery").innerHTML = data.delivery_fee === 0 ? "FREE" : `&#8377;${data.delivery_fee}`;
+    document.getElementById("sumTotal").innerHTML = `&#8377;${data.total}`;
+    document.getElementById("sumSavings").innerHTML = `Direct-to-Farmer Savings: <strong>&#8377;${data.middleman_savings}</strong> saved vs middlemen!`;
+  } catch (err) { showToast(err.message, true); }
+}
+async function updateQty(id, qty) { try { await apiFetch(`/api/cart/${id}`, { method: "PUT", body: { quantity: Number(qty) } }); loadCart(); } catch (err) { showToast(err.message, true); } }
+async function removeItem(id) { try { await apiFetch(`/api/cart/${id}`, { method: "DELETE" }); loadCart(); } catch (err) { showToast(err.message, true); } }
+document.addEventListener("DOMContentLoaded", loadCart);
+</script>
+{% endblock %}

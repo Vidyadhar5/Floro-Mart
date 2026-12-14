@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}My Saved Wishlist – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Saved Blooms &amp; Wedding Wishlist</h2>
+        <p>Keep track of your favorite farm flowers for pooja, gifting, or upcoming events and move them to cart anytime</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-pink btn-sm" id="moveAllWishBtn" type="button" onclick="moveAllWishlistToCart()">Add All to Cart</button>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('pages.shop') }}">Browse More Flowers</a>
+      </div>
+    </div>
+
+    <div class="grid-4" id="wishlistGrid">
+      <div class="card" style="grid-column:1/-1;padding:28px;text-align:center;">Loading your saved flowers...</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadWishlistPage() {
+  const grid = document.getElementById("wishlistGrid");
+  const moveBtn = document.getElementById("moveAllWishBtn");
+  try {
+    const data = await apiFetch("/api/wishlist");
+    const items = data.items || [];
+    updateWishlistBadge(data.count || 0);
+    if (!items.length) {
+      if (moveBtn) moveBtn.style.display = "none";
+      grid.innerHTML = `
+        <div class="card" style="grid-column:1/-1;padding:36px;text-align:center;">
+          <h3>Your Wishlist is empty</h3>
+          <p style="color:var(--muted);margin:8px 0 16px;">Tap the heart icon on any flower card in the Shop to save it here.</p>
+          <a class="btn btn-primary" href="/shop">Explore Fresh Flowers</a>
+        </div>`;
+      return;
+    }
+    if (moveBtn) moveBtn.style.display = "inline-flex";
+    grid.innerHTML = items.map((f) => `
+      <div class="card product-card-3d">
+        <div class="product-img-wrap">
+          <a href="/product/${f._id}" style="display:block;height:100%;">
+            <img src="${escapeHtml(f.image_url)}" alt="${escapeHtml(f.name)}" />
+          </a>
+          <span class="badge badge-green fresh-float">${f.freshness.freshness_pct}% Fresh</span>
+          <button class="wish-heart-btn active" type="button" title="Remove from wishlist" onclick="removeWishlistItem('${f._id}')">&#9829;</button>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.75rem;color:var(--pink-600);font-weight:700;">${escapeHtml(f.category)}</span>
+            ${colorSwatchHtml(f.color)}
+          </div>
+          <a href="/product/${f._id}" style="font-weight:700;font-size:1.02rem;display:block;margin:4px 0 2px;">${escapeHtml(f.name)}</a>
+          <a href="/farm/${f.seller_id}" style="font-size:0.8rem;color:var(--green-700);font-weight:600;">${escapeHtml(f.farm_name)} &rarr;</a>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">${escapeHtml(f.city)} (~${f.distance_km} km) • Stock: ${f.stock_qty} ${escapeHtml(f.unit)}</div>
+          <div class="price-row">
+            <div>
+              <span class="price-main">&#8377;${f.price}</span>
+              <span style="font-size:0.82rem;color:var(--muted);">/ ${escapeHtml(f.unit)}</span>
+            </div>
+            <span class="price-strike">&#8377;${f.market_reference_price}</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" style="flex:1;" type="button" onclick="addToCart('${f._id}', 1, this)">Add to Cart</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="removeWishlistItem('${f._id}')">Remove</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function removeWishlistItem(flowerId) {
+  await toggleWishlist(flowerId, null);
+  loadWishlistPage();
+}
+
+async function moveAllWishlistToCart() {
+  try {
+    const res = await apiFetch("/api/wishlist/move-all-to-cart", { method: "POST" });
+    updateCartBadge(res.item_count);
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.addEventListener("DOMContentLoaded", loadWishlistPage);
+</script>
+{% endblock %}

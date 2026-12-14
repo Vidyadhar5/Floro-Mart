@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Farm Reviews & Ratings – Seller Hub{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Farm Ratings &amp; Buyer Reviews</h2>
+        <p>See what customers, florists, and wedding planners say about your flower freshness and delivery</p>
+      </div>
+      <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_dashboard') }}">&larr; Seller Hub</a>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 1.6fr;align-items:start;">
+      <div class="card">
+        <div class="card-body">
+          <span style="font-size:0.82rem;color:var(--muted);">Overall Farm Rating</span>
+          <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 14px;">
+            <strong id="revAvgScore" style="font-size:2.4rem;color:#15803d;">5.0</strong>
+            <span id="revTotalCount" style="color:var(--muted);">0 reviews</span>
+          </div>
+          <div id="revDistBars">Loading distribution...</div>
+        </div>
+      </div>
+
+      <div id="sellerReviewsFeed">Loading reviews...</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadSellerReviews() {
+  try {
+    const data = await apiFetch("/api/seller/reviews");
+    document.getElementById("revAvgScore").textContent = String(data.avg_rating || 5.0);
+    document.getElementById("revTotalCount").textContent = `${data.total_reviews || 0} customer review(s)`;
+
+    const dist = data.distribution || {};
+    const total = Math.max(1, data.total_reviews || 0);
+    document.getElementById("revDistBars").innerHTML = [5, 4, 3, 2, 1].map((star) => {
+      const cnt = dist[String(star)] || 0;
+      const pct = Math.round((cnt / total) * 100);
+      return `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:0.84rem;">
+        <span style="min-width:44px;font-weight:600;">${star} &#11088;</span>
+        <div class="bar-track" style="flex:1;"><div class="bar-fill seller-bar-fill" style="width:${pct}%;"></div></div>
+        <span style="min-width:26px;text-align:right;color:var(--muted);">${cnt}</span>
+      </div>`;
+    }).join("");
+
+    const feed = document.getElementById("sellerReviewsFeed");
+    const reviews = data.reviews || [];
+    if (!reviews.length) {
+      feed.innerHTML = '<div class="card"><div class="card-body">No buyer reviews yet. Deliver fresh morning blooms to earn your first 5-star review!</div></div>';
+      return;
+    }
+    feed.innerHTML = reviews.map((r) => `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-body" style="display:flex;gap:14px;align-items:start;">
+          ${r.flower_image ? `<img src="${escapeHtml(r.flower_image)}" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />` : ""}
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${escapeHtml(r.buyer_name)}</strong>
+              <span class="badge badge-amber">&#11088; ${r.rating}/5</span>
+            </div>
+            <div style="font-size:0.8rem;color:#15803d;font-weight:600;margin:2px 0 6px;">${escapeHtml(r.flower_name)}</div>
+            <p style="font-size:0.9rem;color:var(--text);">${escapeHtml(r.comment)}</p>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) { showToast(err.message, true); }
+}
+document.addEventListener("DOMContentLoaded", loadSellerReviews);
+</script>
+{% endblock %}

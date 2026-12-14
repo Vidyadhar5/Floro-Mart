@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}My Flower Inventory – Seller Hub{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>My Flower Inventory &amp; Listing Studio</h2>
+        <p>Publish new flowers, preview matched photos, adjust prices &amp; stock inline, or pause out-of-season blooms</p>
+      </div>
+      <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_dashboard') }}">&larr; Back to Seller Hub</a>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:1fr 1.38fr;align-items:start;">
+      <!-- ADD / EDIT FLOWER FORM -->
+      <div class="card" id="add">
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 id="formTitle">Add New Flower for Sale</h3>
+            <span class="badge badge-seller">Direct Listing</span>
+          </div>
+
+          <!-- Live Photo Preview -->
+          <div class="seller-preview-strip">
+            <img id="previewFlowerImg" src="/static/images/flowers/red-rose.png" alt="Flower preview" />
+            <div>
+              <strong id="previewFlowerName">Red Dutch Rose</strong>
+              <div id="previewFlowerMeta" style="font-size:0.78rem;color:var(--muted);">Auto-matched photo by flower &amp; color</div>
+              <div id="previewBulkInfo" style="font-size:0.78rem;color:#15803d;font-weight:600;margin-top:2px;"></div>
+            </div>
+          </div>
+
+          <form id="flowerForm" enctype="multipart/form-data">
+            <input type="hidden" id="editFlowerId" value="" />
+            <div class="form-group">
+              <label>Flower Name *</label>
+              <input type="text" id="flName" required placeholder="e.g., Red Dutch Rose" oninput="updateFlowerPreview()" />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="flCategory" required onchange="updateFlowerPreview()">
+                  {% for c in nav_categories %}
+                    <option value="{{ c.name }}">{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Flower Color</label>
+                <select id="flColor" onchange="updateFlowerPreview()">
+                  <option value="Red">Red</option>
+                  <option value="Pink">Pink</option>
+                  <option value="Yellow">Yellow</option>
+                  <option value="White">White</option>
+                  <option value="Orange">Orange</option>
+                  <option value="Purple">Purple</option>
+                  <option value="Peach">Peach</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Variety / Grade Note</label>
+              <input type="text" id="flVariety" placeholder="e.g., Long-stem Polyhouse" />
+            </div>
+            <div class="grid-3">
+              <div class="form-group"><label>Price (&#8377;) *</label><input type="number" id="flPrice" required min="1" step="0.5" placeholder="160" oninput="updateFlowerPreview()" /></div>
+              <div class="form-group">
+                <label>Unit</label>
+                <select id="flUnit" onchange="updateFlowerPreview()">
+                  <option value="kg">per kg</option>
+                  <option value="bundle">per bundle</option>
+                  <option value="piece">per piece</option>
+                  <option value="dozen">per dozen</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Stock Qty *</label><input type="number" id="flStock" required min="0" step="0.5" placeholder="100" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Freshness &amp; Quality</label>
+                <select id="flFreshness">
+                  <option value="Grade A+ Morning Harvest">Grade A+ Morning Harvest</option>
+                  <option value="Grade A Farm Fresh">Grade A Farm Fresh</option>
+                  <option value="Grade A+ Polyhouse">Grade A+ Polyhouse</option>
+                  <option value="Grade B Standard">Grade B Standard</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Harvest Date</label><input type="date" id="flHarvestDate" required /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Shelf Life (Days)</label><input type="number" id="flShelfLife" value="4" min="1" max="15" /></div>
+              <div class="form-group"><label>Seasonal Availability</label><input type="text" id="flSeason" value="Year-round" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Min Bulk Qty</label><input type="number" id="flMinBulk" value="10" min="1" oninput="updateFlowerPreview()" /></div>
+              <div class="form-group"><label>Bulk Discount (%)</label><input type="number" id="flBulkDisc" value="15" min="0" max="50" oninput="updateFlowerPreview()" /></div>
+            </div>
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;">
+              <input type="checkbox" id="flBulkOk" checked style="width:auto;" onchange="updateFlowerPreview()" />
+              <label for="flBulkOk" style="margin:0;cursor:pointer;">Offer automatic Bulk Event / Wedding discount</label>
+            </div>
+            <div class="form-group">
+              <label>Upload Custom Photo (Optional)</label>
+              <input type="file" id="flImage" accept="image/*" onchange="previewUploadedImage(this)" />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="flDesc" rows="2" placeholder="Describe stem length, fragrance, and morning care..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-seller" style="flex:1;" type="submit" id="saveFlowerBtn">Publish Flower</button>
+              <button class="btn btn-outline" type="button" onclick="resetFlowerForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- INVENTORY LISTING & QUICK CONTROLS -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="invSearch" placeholder="Search your flowers by name or category..." style="flex:1;min-width:200px;" oninput="renderSellerInventory()" />
+            <select id="invFilter" style="width:auto;" onchange="renderSellerInventory()">
+              <option value="all">All Listings</option>
+              <option value="active">Active Only</option>
+              <option value="paused">Paused Only</option>
+              <option value="low">Low Stock (&lt;15)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flower</th>
+                <th>Price (&#8377;)</th>
+                <th>Quick Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sellerFlowersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>const SELLER_ID = "{{ current_user._id }}";</script>
+<script src="{{ url_for('static', filename='js/seller.js') }}"></script>
+{% endblock %}

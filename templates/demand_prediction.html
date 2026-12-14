@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}AI Flower Demand Prediction – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>AI-Based Flower Demand Prediction</h2>
+        <p>Predict seasonal, wedding, and festival demand surges using historical sales data &amp; Scikit-Learn RandomForest</p>
+      </div>
+      <span class="badge badge-pink" id="modelBadge">Loading AI Model...</span>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-body" style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+          <label>Occasion / Season Scenario</label>
+          <select id="predOccasion" onchange="loadDemandPredictions()">
+            <option value="wedding">Wedding Muhurtham Season</option>
+            <option value="diwali">Diwali / Navratri Festival</option>
+            <option value="ugadi">Ugadi / Temple Festival</option>
+            <option value="valentine">February Wedding &amp; Floral Week</option>
+            <option value="regular">Regular Market Week</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+          <label>Target Month</label>
+          <select id="predMonth" onchange="loadDemandPredictions()">
+            <option value="1">January (Sankranti / Weddings)</option>
+            <option value="2">February (Wedding Peak)</option>
+            <option value="3">March (Spring / Ugadi)</option>
+            <option value="4">April (Ugadi / Temple Fests)</option>
+            <option value="5">May (Summer Weddings)</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August (Varalakshmi / Shravana)</option>
+            <option value="9">September (Ganesh / Navratri)</option>
+            <option value="10">October (Dussehra / Diwali)</option>
+            <option value="11" selected>November (Diwali &amp; Muhurtham)</option>
+            <option value="12">December (Year-End Weddings)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="loadDemandPredictions()">Run AI Forecast</button>
+      </div>
+    </div>
+
+    <div id="occasionBanner" style="padding:14px 18px;border-radius:14px;background:var(--green-50);border:1px solid var(--border);margin-bottom:20px;"></div>
+    <div class="grid-2" id="demandCards"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/demand.js') }}"></script>{% endblock %}

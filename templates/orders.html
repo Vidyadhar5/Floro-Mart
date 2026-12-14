@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}My Orders – Flower Market{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>My Orders &amp; Delivery Tracking</h2>
+        <p>Track farm confirmation, packing, shipping, view invoices, reorder past bouquets, and rate farmers</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('pages.shop') }}">Order More Flowers</a>
+    </div>
+
+    <div class="tabs" id="buyerOrderTabs">
+      <button class="tab-btn active" type="button" onclick="setOrderFilter('all', this)">All Orders</button>
+      <button class="tab-btn" type="button" onclick="setOrderFilter('active', this)">Active Deliveries</button>
+      <button class="tab-btn" type="button" onclick="setOrderFilter('Delivered', this)">Delivered</button>
+      <button class="tab-btn" type="button" onclick="setOrderFilter('Cancelled', this)">Cancelled</button>
+    </div>
+
+    <div id="ordersList">Loading orders...</div>
+  </div>
+</section>
+
+<!-- Rate & Review Modal -->
+<div class="modal-backdrop" id="orderReviewModal"><div class="modal-box">
+  <h3 style="margin-bottom:10px;">Rate &amp; Review Farmer</h3>
+  <input type="hidden" id="revFlowerId" />
+  <div class="form-group"><label>Rating (1 to 5 Stars)</label><select id="ordRevRating"><option value="5">5 - Excellent Freshness</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option><option value="2">2 - Average</option><option value="1">1 - Poor</option></select></div>
+  <div class="form-group"><label>Review Comment</label><textarea id="ordRevComment" rows="3" placeholder="How was the flower freshness and farm delivery?"></textarea></div>
+  <div style="display:flex;gap:10px;"><button class="btn btn-primary" style="flex:1;" type="button" onclick="submitOrderReview()">Submit Review</button><button class="btn btn-outline" type="button" onclick="document.getElementById('orderReviewModal').classList.remove('open')">Close</button></div>
+</div></div>
+
+<!-- Invoice & Timeline Modal -->
+<div class="modal-backdrop" id="invoiceModal">
+  <div class="modal-box" style="width:min(540px,100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Order Invoice &amp; Timeline</h3>
+      <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('invoiceModal').classList.remove('open')">Close</button>
+    </div>
+    <div id="invoiceBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PIPELINE = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered"];
+let buyerOrdersCache = [];
+let orderFilter = "all";
+
+function setOrderFilter(f, btn) {
+  orderFilter = f;
+  document.querySelectorAll("#buyerOrderTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderBuyerOrders();
+}
+
+async function loadMyOrders() {
+  try {
+    const data = await apiFetch("/api/orders?scope=buyer");
+    buyerOrdersCache = data.orders || [];
+    renderBuyerOrders();
+  } catch (err) { showToast(err.message, true); }
+}
+
+function renderBuyerOrders() {
+  const box = document.getElementById("ordersList");
+  let list = buyerOrdersCache;
+  if (orderFilter === "active") {
+    list = list.filter((o) => ["Pending", "Confirmed", "Packed", "Shipped"].includes(o.status));
+  } else if (orderFilter !== "all") {
+    list = list.filter((o) => o.status === orderFilter);
+  }
+
+  if (!list.length) {
+    box.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:32px;"><h3>No orders in this view</h3><p style="color:var(--muted);margin:8px 0 14px;">Place a fresh direct-from-farm flower order anytime.</p><a class="btn btn-primary" href="/shop">Explore Shop</a></div></div>';
+    return;
+  }
+
+  box.innerHTML = list.map((o) => {
+    const curIdx = PIPELINE.indexOf(o.status);
+    const stepsHtml = o.status === "Cancelled"
+      ? '<span class="step-pill cancelled">Order Cancelled</span>'
+      : PIPELINE.map((st, idx) => `<span class="step-pill ${idx < curIdx ? "done" : idx === curIdx ? "current" : ""}">${st}</span>`).join("");
+
+    return `
+    <div class="card" style="margin-bottom:18px;"><div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong style="font-size:1.08rem;">Order ${escapeHtml(o.order_number)}</strong>
+          <span class="badge ${o.payment_status === "paid" ? "badge-green" : "badge-amber"}">${o.payment_method === "razorpay_test" ? "Razorpay Test" : "COD"} • ${escapeHtml(o.payment_status)}</span>
+          <div style="font-size:0.84rem;color:var(--muted);">
+            Farm: <a href="/farm/${o.seller_id}" style="color:var(--green-700);font-weight:700;">${escapeHtml(o.farm_name)}</a> • Deliver to: ${escapeHtml(o.delivery_address)}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <strong style="font-size:1.2rem;color:var(--green-700);">&#8377;${o.total}</strong>
+          <div style="font-size:0.78rem;color:var(--green-600);">Saved &#8377;${o.middleman_savings || 0} direct</div>
+        </div>
+      </div>
+      <div class="stepper">${stepsHtml}</div>
+      <div style="display:grid;gap:8px;margin:10px 0;">
+        ${o.items.map((it) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 12px;border-radius:10px;">
+            <div><strong>${escapeHtml(it.name)}</strong> × ${it.quantity} ${escapeHtml(it.unit)} ${it.is_bulk ? '<span class="badge badge-pink">Bulk</span>' : ""}</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong>&#8377;${it.line_total}</strong>
+              ${o.status === "Delivered" && it.flower_id ? `<button class="btn btn-outline btn-sm" type="button" onclick="openReviewModal('${it.flower_id}')">Rate &amp; Review</button>` : ""}
+            </div>
+          </div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-outline btn-sm" type="button" onclick="openInvoiceModal('${o._id}')">Invoice &amp; Timeline</button>
+        <button class="btn btn-pink btn-sm" type="button" onclick="reorderOrder('${o._id}')">Buy Again</button>
+        ${o.status === "Pending" ? `<button class="btn btn-danger btn-sm" type="button" onclick="cancelOrder('${o._id}')">Cancel Order</button>` : ""}
+        <a class="btn btn-outline btn-sm" href="/contact?order=${encodeURIComponent(o.order_number)}">Report Issue</a>
+      </div>
+    </div></div>`;
+  }).join("");
+}
+
+function openInvoiceModal(orderId) {
+  const o = buyerOrdersCache.find((x) => x._id === orderId);
+  if (!o) return;
+  const hist = (o.status_history || []).map((h) => `
+    <div style="font-size:0.82rem;padding:4px 0;border-bottom:1px dashed var(--border);">
+      <strong>${escapeHtml(h.status)}</strong> — ${escapeHtml(h.note || "")}
+    </div>
+  `).join("");
+  document.getElementById("invoiceBody").innerHTML = `
+    <div style="font-size:0.9rem;line-height:1.55;">
+      <div><strong>Order #:</strong> ${escapeHtml(o.order_number)}</div>
+      <div><strong>Farm:</strong> ${escapeHtml(o.farm_name)} (${escapeHtml(o.seller_name)})</div>
+      <div><strong>Delivery Address:</strong> ${escapeHtml(o.delivery_address)}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+      ${o.items.map((i) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(i.name)} (${i.quantity} ${escapeHtml(i.unit)})</span><strong>&#8377;${i.line_total}</strong></div>`).join("")}
+      <div style="display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);"><span>Subtotal</span><span>&#8377;${o.subtotal}</span></div>
+      <div style="display:flex;justify-content:space-between;color:var(--pink-600);"><span>Bulk Discount</span><span>-&#8377;${o.bulk_discount || 0}</span></div>
+      <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Cold-Chain Delivery</span><span>${o.delivery_fee ? "&#8377;" + o.delivery_fee : "FREE"}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:1.05rem;margin-top:6px;"><strong>Total Paid/Payable</strong><strong style="color:var(--green-700);">&#8377;${o.total}</strong></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+      <strong>Status History:</strong>
+      <div style="margin-top:6px;">${hist || "Order placed"}</div>
+    </div>`;
+  document.getElementById("invoiceModal").classList.add("open");
+}
+
+async function reorderOrder(orderId) {
+  try {
+    const res = await apiFetch(`/api/orders/${orderId}/reorder`, { method: "POST" });
+    updateCartBadge(res.item_count);
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+function openReviewModal(flowerId) {
+  document.getElementById("revFlowerId").value = flowerId;
+  document.getElementById("orderReviewModal").classList.add("open");
+}
+
+async function submitOrderReview() {
+  try {
+    const res = await apiFetch("/api/reviews", {
+      method: "POST",
+      body: {
+        flower_id: document.getElementById("revFlowerId").value,
+        rating: Number(document.getElementById("ordRevRating").value),
+        comment: document.getElementById("ordRevComment").value,
+      },
+    });
+    document.getElementById("orderReviewModal").classList.remove("open");
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function cancelOrder(orderId) {
+  try {
+    const res = await apiFetch(`/api/orders/${orderId}/status`, { method: "PUT", body: { status: "Cancelled", note: "Cancelled by customer" } });
+    showToast(res.message);
+    loadMyOrders();
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.addEventListener("DOMContentLoaded", loadMyOrders);
+</script>
+{% endblock %}

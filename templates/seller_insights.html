@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Mandi Benchmarks & AI Harvest Planner – Seller Hub{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Mandi Price Benchmarks &amp; AI Harvest Planner</h2>
+        <p>Price your flowers competitively against daily Mandis and plan upcoming harvests with Scikit-Learn AI forecasts</p>
+      </div>
+      <a class="btn btn-outline-seller btn-sm" href="{{ url_for('pages.seller_inventory') }}">Adjust My Prices</a>
+    </div>
+
+    <div class="card" style="margin-bottom:26px;">
+      <div class="card-body">
+        <h3 style="margin-bottom:12px;">Your Farm Prices vs Today's Mandi Modal Rates</h3>
+        <div class="table-wrap" style="box-shadow:none;">
+          <table>
+            <thead>
+              <tr><th>Your Flower</th><th>Category</th><th>Your Price</th><th>Mandi Modal Rate</th><th>Position</th><th>Action</th></tr>
+            </thead>
+            <tbody id="sellerBenchmarkBody"><tr><td colspan="6">Loading benchmarks...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-body" style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+          <label>Upcoming Season / Festival</label>
+          <select id="predOccasion" onchange="loadSellerDemand()">
+            <option value="wedding">Wedding Muhurtham Season</option>
+            <option value="diwali">Diwali / Navratri Festival</option>
+            <option value="ugadi">Ugadi / Temple Festival</option>
+            <option value="valentine">February Floral Peak</option>
+            <option value="regular">Regular Market Week</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:180px;">
+          <label>Target Harvest Month</label>
+          <select id="predMonth" onchange="loadSellerDemand()">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11" selected>November</option><option value="12">December</option>
+          </select>
+        </div>
+        <button class="btn btn-seller" type="button" onclick="loadSellerDemand()">Run AI Harvest Forecast</button>
+      </div>
+    </div>
+
+    <div id="sellerDemandCards" class="grid-2"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadBenchmarks() {
+  try {
+    const data = await apiFetch("/api/seller/analytics");
+    const rows = data.price_benchmarks || [];
+    const body = document.getElementById("sellerBenchmarkBody");
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6">Add flowers in Inventory to compare your prices against live Mandi rates.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map((r) => {
+      const badgeClass = r.diff_pct <= 0 ? "badge-seller" : (r.diff_pct <= 10 ? "badge-amber" : "badge-pink");
+      const label = r.diff_pct <= 0 ? `${r.diff_pct}% (Cheaper than Mandi)` : `+${r.diff_pct}% vs Mandi`;
+      return `
+      <tr>
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td>${escapeHtml(r.category)}</td>
+        <td><strong style="color:#15803d;">&#8377;${r.my_price}/${escapeHtml(r.unit)}</strong></td>
+        <td>&#8377;${r.mandi_modal}/${escapeHtml(r.unit)} <span style="font-size:0.78rem;color:var(--muted);">(${escapeHtml(r.mandi_market)})</span></td>
+        <td><span class="badge ${badgeClass}">${label}</span></td>
+        <td><a class="btn btn-outline-seller btn-sm" href="/seller/inventory">Edit Price</a></td>
+      </tr>`;
+    }).join("");
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function loadSellerDemand() {
+  const occasion = document.getElementById("predOccasion").value;
+  const month = document.getElementById("predMonth").value;
+  try {
+    const data = await apiFetch(`/api/demand-prediction?occasion=${encodeURIComponent(occasion)}&month=${encodeURIComponent(month)}`);
+    const preds = data.predictions || [];
+    document.getElementById("sellerDemandCards").innerHTML = preds.map((p) => `
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:1.05rem;">${escapeHtml(p.category)}</strong>
+            <span class="badge ${p.surge_pct >= 20 ? "badge-amber" : "badge-seller"}">${p.surge_pct >= 0 ? "+" : ""}${p.surge_pct}% (${escapeHtml(p.demand_level)})</span>
+          </div>
+          <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill seller-bar-fill" style="width:${Math.min(100, Math.max(12, p.surge_pct + 40))}%;"></div></div>
+          <div style="font-size:0.84rem;color:var(--muted);">Forecasted Market Volume: <strong>${p.predicted_demand_units} units</strong></div>
+          <div style="font-size:0.84rem;color:#15803d;margin-top:4px;">&#127793; Grower Tip: ${escapeHtml(p.stock_tip)}</div>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadBenchmarks();
+  loadSellerDemand();
+});
+</script>
+{% endblock %}

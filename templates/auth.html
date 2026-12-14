@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block title %}Sign In – Flower Market{% endblock %}
+{% block content %}
+<div class="auth-viewport">
+  <!-- Left Botanical Showcase Pane -->
+  <aside class="auth-hero-pane">
+    <div class="auth-hero-overlay"></div>
+    <img class="auth-hero-photo" src="/static/images/flowers/hero-garden.png" alt="Fresh Flower Market" />
+    <div class="auth-hero-content">
+      <div class="auth-brand-row">
+        <span class="brand-badge" style="background:rgba(255,255,255,0.92);">&#127800;</span>
+        <div>
+          <strong style="font-size:1.25rem;color:#fff;letter-spacing:-0.01em;">Flower Market</strong>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.82);">Direct Farm-to-Customer Platform</div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <div class="auth-pill-tag">&#127793; 5:00 AM Dawn Harvest • 15 Flower Categories • 40+ Blooms</div>
+        <h1 class="auth-hero-title">Fresh Blooms Direct From Verified Local Farmers.</h1>
+        <p class="auth-hero-desc">
+          Compare prices across farms, track live mandi rates, get AI-powered festival demand predictions, and order retail or bulk wedding flowers with zero middlemen.
+        </p>
+
+        <div class="auth-flower-strip">
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-red.png" alt="Red Rose" /><span>Red Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-yellow.png" alt="Yellow Rose" /><span>Yellow Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-pink.png" alt="Pink Rose" /><span>Pink Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-orange.png" alt="Orange Rose" /><span>Orange Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-white.png" alt="White Rose" /><span>White Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-purple.png" alt="Purple Rose" /><span>Purple Rose</span></div>
+          <div class="auth-mini-bloom"><img src="/static/images/flowers/cutouts/rose-peach.png" alt="Peach Rose" /><span>Peach Rose</span></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Professional Auth Form Pane -->
+  <section class="auth-form-pane">
+    <div class="auth-card">
+      <div id="accountCreatedBanner" class="auth-success-alert" style="display:none;">
+        <strong>&#9989; Account Created Successfully!</strong>
+        <div id="accountCreatedText">Please sign in below to enter Flower Market.</div>
+      </div>
+
+      <div class="auth-header">
+        <h2 id="authHeading">{% if initial_mode == 'register' %}Create your account{% else %}Sign in to Flower Market{% endif %}</h2>
+        <p id="authSubheading">{% if initial_mode == 'register' %}Join as a Buyer or Farmer/Seller in seconds{% else %}Welcome back — enter your credentials to continue{% endif %}</p>
+      </div>
+
+      <div class="segmented-tabs" id="mainAuthSwitcher">
+        <button class="seg-btn {% if initial_mode != 'register' %}active{% endif %}" id="tabLogin" type="button" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="seg-btn {% if initial_mode == 'register' %}active{% endif %}" id="tabRegister" type="button" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN PANEL -->
+      <div id="loginPanel" style="{% if initial_mode == 'register' %}display:none;{% endif %}">
+        <button class="google-btn" type="button" onclick="openGoogleModal('login')">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>or sign in with</span></div>
+
+        <div class="pill-switch">
+          <button class="pill-opt active" id="loginModePwBtn" type="button" onclick="switchLoginMode('password')">Email / Phone</button>
+          <button class="pill-opt" id="loginModeOtpBtn" type="button" onclick="switchLoginMode('otp')">Phone OTP</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email or Phone Number</label>
+            <input type="text" id="loginIdentifier" required placeholder="name@example.com or 9876543210" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="margin:0;">Password</label>
+              <button class="auth-link-btn" type="button" onclick="switchAuthTab('forgot')">Forgot password?</button>
+            </div>
+            <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+          <button class="btn btn-primary auth-submit-btn" type="submit">Sign In</button>
+        </form>
+
+        <form id="phoneOtpLoginForm" style="display:none;">
+          <div class="form-group">
+            <label>Registered Phone Number</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="loginOtpPhone" required placeholder="10-digit mobile number" />
+              <button class="btn btn-outline btn-sm" type="button" style="white-space:nowrap;" onclick="sendOtp('login')">Send OTP</button>
+            </div>
+          </div>
+          <div id="loginOtpDemoBanner" class="otp-banner" style="display:none;"></div>
+          <div class="form-group">
+            <label>6-Digit Verification Code</label>
+            <input type="text" id="loginOtpCode" required placeholder="Enter 6-digit OTP" />
+          </div>
+          <button class="btn btn-primary auth-submit-btn" type="submit">Verify &amp; Sign In</button>
+        </form>
+
+        <div class="demo-bar">
+          <span>Quick Demo:</span>
+          <button class="demo-chip" type="button" onclick="fillDemo('priya@buyer.in','buyer123')">Buyer</button>
+          <button class="demo-chip" type="button" onclick="fillDemo('ramesh@greenvalleyfarm.in','seller123')">Farmer</button>
+          <button class="demo-chip" type="button" onclick="fillDemo('admin@flowermarket.in','admin123')">Admin</button>
+        </div>
+      </div>
+
+      <!-- CREATE ACCOUNT PANEL -->
+      <div id="registerPanel" style="{% if initial_mode != 'register' %}display:none;{% endif %}">
+        <div class="role-grid">
+          <button class="role-card active" type="button" id="roleBuyerBtn" onclick="selectRegRole('buyer')">
+            <strong>&#128722; Buyer / Customer</strong>
+            <span>Browse, compare &amp; order flowers</span>
+          </button>
+          <button class="role-card" type="button" id="roleSellerBtn" onclick="selectRegRole('seller')">
+            <strong>&#127803; Farmer / Seller</strong>
+            <span>List flowers &amp; sell direct</span>
+          </button>
+        </div>
+        <input type="hidden" id="regRole" value="buyer" />
+
+        <button class="google-btn" type="button" onclick="openGoogleModal('register')">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Create Account with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>or create with</span></div>
+
+        <div class="pill-switch">
+          <button class="pill-opt active" id="regModeEmailBtn" type="button" onclick="switchRegMode('email')">Email &amp; Password</button>
+          <button class="pill-opt" id="regModePhoneBtn" type="button" onclick="switchRegMode('phone')">Phone Number (OTP)</button>
+        </div>
+
+        <form id="registerForm">
+          <div class="grid-2">
+            <div class="form-group"><label>Full Name</label><input type="text" id="regName" required placeholder="Your full name" /></div>
+            <div class="form-group"><label>Phone (Optional)</label><input type="text" id="regPhone" placeholder="10-digit mobile" /></div>
+          </div>
+          <div class="form-group" id="farmNameGroup" style="display:none;">
+            <label>Farm / Nursery Name</label>
+            <input type="text" id="regFarmName" placeholder="e.g., Green Valley Flower Farm" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" required placeholder="you@example.com" /></div>
+            <div class="form-group"><label>Password (min 6 chars)</label><input type="password" id="regPassword" required minlength="6" placeholder="Create password" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>City</label><input type="text" id="regCity" required value="Bengaluru" /></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="regPincode" placeholder="560001" /></div>
+          </div>
+          <div class="form-group"><label>Address</label><input type="text" id="regAddress" required placeholder="Street / Farm location" /></div>
+          <button class="btn btn-pink auth-submit-btn" type="submit">Create Account</button>
+        </form>
+
+        <form id="phoneRegisterForm" style="display:none;">
+          <div class="form-group"><label>Full Name</label><input type="text" id="phRegName" required placeholder="Your full name" /></div>
+          <div class="form-group" id="phFarmNameGroup" style="display:none;">
+            <label>Farm / Nursery Name</label>
+            <input type="text" id="phRegFarmName" placeholder="e.g., Sunrise Flower Farm" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="phRegPhone" required placeholder="10-digit mobile number" />
+              <button class="btn btn-outline btn-sm" type="button" style="white-space:nowrap;" onclick="sendOtp('register')">Send OTP</button>
+            </div>
+          </div>
+          <div id="regOtpDemoBanner" class="otp-banner" style="display:none;"></div>
+          <div class="grid-2">
+            <div class="form-group"><label>6-Digit OTP</label><input type="text" id="phRegOtp" required placeholder="Enter OTP" /></div>
+            <div class="form-group"><label>Password (min 6 chars)</label><input type="password" id="phRegPassword" required minlength="6" placeholder="Create password" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>City</label><input type="text" id="phRegCity" value="Bengaluru" required /></div>
+            <div class="form-group"><label>Address</label><input type="text" id="phRegAddress" placeholder="Delivery or farm address" /></div>
+          </div>
+          <button class="btn btn-pink auth-submit-btn" type="submit">Create Account with Phone Number</button>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD PANEL -->
+      <div id="forgotBox" style="display:none;">
+        <div class="form-group"><label>Registered Email</label><input type="email" id="forgotEmail" placeholder="you@example.com" /></div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="requestResetCode()" style="margin-bottom:14px;">Send 6-Digit Reset Code</button>
+        <div id="resetCodeBanner" class="otp-banner" style="display:none;"></div>
+        <div class="form-group"><label>Reset Code</label><input type="text" id="resetCodeInput" placeholder="Enter 6-digit code" /></div>
+        <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="resetNewPassword" placeholder="New password" /></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" style="flex:1;" type="button" onclick="submitPasswordReset()">Update Password</button>
+          <button class="btn btn-outline" type="button" onclick="switchAuthTab('login')">Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Google Account Modal -->
+<div class="modal-backdrop" id="googleAuthModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <div>
+        <h3 id="googleModalTitle">Continue with Google</h3>
+        <div style="font-size:0.78rem;color:var(--muted);">Google Account Sign-In</div>
+      </div>
+    </div>
+    <input type="hidden" id="googleModalMode" value="login" />
+    <div class="form-group">
+      <label>Google Email (Gmail)</label>
+      <input type="email" id="googleEmailInput" required placeholder="yourname@gmail.com" />
+    </div>
+    <div id="googleRegExtra">
+      <div class="form-group"><label>Full Name</label><input type="text" id="googleNameInput" placeholder="Your full name" /></div>
+      <div class="form-group"><label>City</label><input type="text" id="googleCityInput" value="Bengaluru" /></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1;" type="button" id="googleConfirmBtn" onclick="submitGoogleAuth()">Continue</button>
+      <button class="btn btn-outline" type="button" onclick="closeGoogleModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchAuthTab(tab) {
+  document.getElementById("loginPanel").style.display = tab === "login" ? "block" : "none";
+  document.getElementById("registerPanel").style.display = tab === "register" ? "block" : "none";
+  document.getElementById("forgotBox").style.display = tab === "forgot" ? "block" : "none";
+  document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+  document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+  document.getElementById("mainAuthSwitcher").style.display = tab === "forgot" ? "none" : "grid";
+
+  const heading = document.getElementById("authHeading");
+  const sub = document.getElementById("authSubheading");
+  if (tab === "register") {
+    heading.textContent = "Create your account";
+    sub.textContent = "Join as a Buyer or Farmer/Seller in seconds";
+  } else if (tab === "forgot") {
+    heading.textContent = "Reset your password";
+    sub.textContent = "We will generate a 6-digit verification code";
+  } else {
+    heading.textContent = "Sign in to Flower Market";
+    sub.textContent = "Welcome back — enter your credentials to continue";
+  }
+}
+
+function switchLoginMode(mode) {
+  document.getElementById("loginForm").style.display = mode === "password" ? "block" : "none";
+  document.getElementById("phoneOtpLoginForm").style.display = mode === "otp" ? "block" : "none";
+  document.getElementById("loginModePwBtn").classList.toggle("active", mode === "password");
+  document.getElementById("loginModeOtpBtn").classList.toggle("active", mode === "otp");
+}
+
+function switchRegMode(mode) {
+  document.getElementById("registerForm").style.display = mode === "email" ? "block" : "none";
+  document.getElementById("phoneRegisterForm").style.display = mode === "phone" ? "block" : "none";
+  document.getElementById("regModeEmailBtn").classList.toggle("active", mode === "email");
+  document.getElementById("regModePhoneBtn").classList.toggle("active", mode === "phone");
+}
+
+function selectRegRole(role) {
+  document.getElementById("regRole").value = role;
+  document.getElementById("roleBuyerBtn").classList.toggle("active", role === "buyer");
+  document.getElementById("roleSellerBtn").classList.toggle("active", role === "seller");
+  document.getElementById("farmNameGroup").style.display = role === "seller" ? "flex" : "none";
+  document.getElementById("phFarmNameGroup").style.display = role === "seller" ? "flex" : "none";
+}
+
+function fillDemo(email, pw) {
+  switchLoginMode("password");
+  document.getElementById("loginIdentifier").value = email;
+  document.getElementById("loginPassword").value = pw;
+}
+
+function showCreatedThenPromptLogin(message, identifier) {
+  const banner = document.getElementById("accountCreatedBanner");
+  document.getElementById("accountCreatedText").textContent = message;
+  banner.style.display = "block";
+  switchAuthTab("login");
+  switchLoginMode("password");
+  if (identifier) {
+    document.getElementById("loginIdentifier").value = identifier;
+    document.getElementById("googleEmailInput").value = identifier.includes("@") ? identifier : "";
+  }
+  showToast("Account created successfully! Please sign in.");
+}
+
+function redirectAfterLogin(user) {
+  if (user.role === "admin") window.location.href = "/admin";
+  else if (user.role === "seller") window.location.href = "/seller";
+  else window.location.href = "/";
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiFetch("/api/auth/login", {
+      method: "POST",
+      body: { identifier: document.getElementById("loginIdentifier").value, password: document.getElementById("loginPassword").value },
+    });
+    showToast("Signed in successfully!");
+    redirectAfterLogin(res.user);
+  } catch (err) { showToast(err.message, true); }
+});
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const role = document.getElementById("regRole").value;
+    const res = await apiFetch("/api/auth/register", {
+      method: "POST",
+      body: {
+        role,
+        name: document.getElementById("regName").value,
+        phone: document.getElementById("regPhone").value,
+        farm_name: document.getElementById("regFarmName").value,
+        email: document.getElementById("regEmail").value,
+        password: document.getElementById("regPassword").value,
+        city: document.getElementById("regCity").value,
+        pincode: document.getElementById("regPincode").value,
+        address: document.getElementById("regAddress").value,
+      },
+    });
+    document.getElementById("registerForm").reset();
+    showCreatedThenPromptLogin(res.message, res.login_identifier);
+  } catch (err) { showToast(err.message, true); }
+});
+
+async function sendOtp(purpose) {
+  const phoneEl = purpose === "register" ? document.getElementById("phRegPhone") : document.getElementById("loginOtpPhone");
+  const bannerEl = purpose === "register" ? document.getElementById("regOtpDemoBanner") : document.getElementById("loginOtpDemoBanner");
+  const codeEl = purpose === "register" ? document.getElementById("phRegOtp") : document.getElementById("loginOtpCode");
+  try {
+    const res = await apiFetch("/api/auth/phone/send-otp", { method: "POST", body: { phone: phoneEl.value, purpose } });
+    bannerEl.style.display = "block";
+    bannerEl.innerHTML = `<strong>OTP Sent:</strong> Demo code is <b>${res.demo_otp}</b>`;
+    codeEl.value = res.demo_otp;
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.getElementById("phoneRegisterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const role = document.getElementById("regRole").value;
+    const res = await apiFetch("/api/auth/phone/register", {
+      method: "POST",
+      body: {
+        role,
+        name: document.getElementById("phRegName").value,
+        farm_name: document.getElementById("phRegFarmName").value,
+        phone: document.getElementById("phRegPhone").value,
+        otp: document.getElementById("phRegOtp").value,
+        password: document.getElementById("phRegPassword").value,
+        city: document.getElementById("phRegCity").value,
+        address: document.getElementById("phRegAddress").value,
+      },
+    });
+    document.getElementById("phoneRegisterForm").reset();
+    showCreatedThenPromptLogin(res.message, res.login_identifier);
+  } catch (err) { showToast(err.message, true); }
+});
+
+document.getElementById("phoneOtpLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiFetch("/api/auth/phone/login", {
+      method: "POST",
+      body: { phone: document.getElementById("loginOtpPhone").value, otp: document.getElementById("loginOtpCode").value },
+    });
+    showToast(res.message);
+    redirectAfterLogin(res.user);
+  } catch (err) { showToast(err.message, true); }
+});
+
+function openGoogleModal(mode) {
+  document.getElementById("googleModalMode").value = mode;
+  document.getElementById("googleModalTitle").textContent = mode === "register" ? "Create Account with Google" : "Sign in with Google";
+  document.getElementById("googleConfirmBtn").textContent = mode === "register" ? "Create Google Account" : "Sign In";
+  document.getElementById("googleRegExtra").style.display = mode === "register" ? "block" : "none";
+  document.getElementById("googleAuthModal").classList.add("open");
+}
+
+function closeGoogleModal() { document.getElementById("googleAuthModal").classList.remove("open"); }
+
+async function submitGoogleAuth() {
+  const mode = document.getElementById("googleModalMode").value;
+  try {
+    const res = await apiFetch("/api/auth/google", {
+      method: "POST",
+      body: {
+        mode,
+        email: document.getElementById("googleEmailInput").value,
+        name: document.getElementById("googleNameInput").value,
+        city: document.getElementById("googleCityInput").value,
+        role: document.getElementById("regRole").value,
+        farm_name: document.getElementById("regFarmName").value,
+      },
+    });
+    closeGoogleModal();
+    if (mode === "register") showCreatedThenPromptLogin(res.message, res.login_identifier);
+    else { showToast(res.message); redirectAfterLogin(res.user); }
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function requestResetCode() {
+  try {
+    const res = await apiFetch("/api/auth/forgot-password", { method: "POST", body: { email: document.getElementById("forgotEmail").value } });
+    const banner = document.getElementById("resetCodeBanner");
+    banner.style.display = "block";
+    banner.innerHTML = `<strong>Demo Reset Code:</strong> ${res.demo_reset_code}`;
+    document.getElementById("resetCodeInput").value = res.demo_reset_code;
+    showToast(res.message);
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function submitPasswordReset() {
+  try {
+    const res = await apiFetch("/api/auth/reset-password", {
+      method: "POST",
+      body: { email: document.getElementById("forgotEmail").value, reset_code: document.getElementById("resetCodeInput").value, new_password: document.getElementById("resetNewPassword").value },
+    });
+    showToast(res.message);
+    switchAuthTab("login");
+  } catch (err) { showToast(err.message, true); }
+}
+</script>
+{% endblock %}
